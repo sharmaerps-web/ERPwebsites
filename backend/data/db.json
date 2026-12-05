@@ -1,0 +1,322 @@
+{
+  "biz": {
+    "name": "Your Business Name",
+    "gstin": "",
+    "state": "Maharashtra",
+    "email": "",
+    "phone": "",
+    "address": "",
+    "bankName": "",
+    "accountNo": "",
+    "ifsc": "",
+    "upi": "",
+    "prefix": "INV-",
+    "nextNo": 8,
+    "defaultTax": 18,
+    "defaultDue": 15,
+    "terms": "Payment is due within 15 days. Thank you for your business."
+  },
+  "clients": [
+    {
+      "id": "c1",
+      "name": "Sharma Electronics",
+      "gstin": "27AABCS1429B1Z2",
+      "state": "Maharashtra",
+      "phone": "9820011223",
+      "email": "sharma@example.com",
+      "address": "Mumbai, Maharashtra",
+      "sample": true
+    },
+    {
+      "id": "c2",
+      "name": "Apex Tech Solutions",
+      "gstin": "29AAACA9876C1Z9",
+      "state": "Karnataka",
+      "phone": "9845033445",
+      "email": "accounts@apex.example",
+      "address": "Bengaluru, Karnataka",
+      "sample": true
+    },
+    {
+      "id": "c3",
+      "name": "Verma Departmental Store",
+      "gstin": "07AAPCV5544D1Z0",
+      "state": "Delhi",
+      "phone": "9811166778",
+      "email": "",
+      "address": "Delhi",
+      "sample": true
+    }
+  ],
+  "items": [
+    {
+      "id": "t1",
+      "name": "Wireless Ergonomic Mouse",
+      "sku": "MOU-001",
+      "hsn": "8471",
+      "rate": 1250,
+      "tax": 18,
+      "stock": 45,
+      "reorder": 10,
+      "sample": true
+    },
+    {
+      "id": "t2",
+      "name": "Mechanical Keyboard RGB",
+      "sku": "KEY-009",
+      "hsn": "8471",
+      "rate": 3499,
+      "tax": 18,
+      "stock": 12,
+      "reorder": 10,
+      "sample": true
+    },
+    {
+      "id": "t3",
+      "name": "USB-C Charging Cable 2m",
+      "sku": "CAB-012",
+      "hsn": "8544",
+      "rate": 499,
+      "tax": 18,
+      "stock": 8,
+      "reorder": 10,
+      "sample": true
+    },
+    {
+      "id": "t4",
+      "name": "27\" 4K IPS Monitor",
+      "sku": "MON-027",
+      "hsn": "8528",
+      "rate": 24999,
+      "tax": 28,
+      "stock": 15,
+      "reorder": 5,
+      "sample": true
+    },
+    {
+      "id": "t5",
+      "name": "Consulting hour",
+      "sku": "",
+      "hsn": "9983",
+      "rate": 2500,
+      "tax": 18,
+      "stock": "",
+      "reorder": "",
+      "sample": true
+    }
+  ],
+  "invoices": [
+    {
+      "id": "i1",
+      "number": "INV-0001",
+      "clientId": "c1",
+      "issue": "2026-07-07",
+      "due": "2026-07-22",
+      "status": "paid",
+      "supply": "intra",
+      "paidOn": "2026-07-17",
+      "lines": [
+        {
+          "itemId": "t1",
+          "desc": "Wireless Ergonomic Mouse",
+          "hsn": "8471",
+          "qty": 10,
+          "rate": 1250,
+          "tax": 18
+        }
+      ],
+      "discount": {
+        "type": "pct",
+        "value": 0
+      },
+      "notes": "",
+      "terms": "Payment is due within 15 days. Thank you for your business.",
+      "stockApplied": false,
+      "sample": true
+    },
+    {
+      "id": "i2",
+      "number": "INV-0002",
+      "clientId": "c2",
+      "issue": "2026-08-16",
+      "due": "2026-08-31",
+      "status": "paid",
+      "supply": "inter",
+      "paidOn": "2026-08-26",
+      "lines": [
+        {
+          "itemId": "t4",
+          "desc": "27\" 4K IPS Monitor",
+          "hsn": "8528",
+          "qty": 2,
+          "rate": 24999,
+          "tax": 28
+        }
+      ],
+      "discount": {
+        "type": "pct",
+        "value": 0
+      },
+      "notes": "",
+      "terms": "Payment is due within 15 days. Thank you for your business.",
+      "stockApplied": false,
+      "sample": true
+    },
+    {
+      "id": "i3",
+      "number": "INV-0003",
+      "clientId": "c3",
+      "issue": "2026-09-25",
+      "due": "2026-10-25",
+      "status": "paid",
+      "supply": "inter",
+      "paidOn": "2026-10-05",
+      "lines": [
+        {
+          "itemId": "t5",
+          "desc": "Consulting hour",
+          "hsn": "9983",
+          "qty": 12,
+          "rate": 2500,
+          "tax": 18
+        }
+      ],
+      "discount": {
+        "type": "pct",
+        "value": 0
+      },
+      "notes": "",
+      "terms": "Payment is due within 15 days. Thank you for your business.",
+      "stockApplied": false,
+      "sample": true
+    },
+    {
+      "id": "i4",
+      "number": "INV-0004",
+      "clientId": "c1",
+      "issue": "2026-10-25",
+      "due": "2026-11-09",
+      "status": "sent",
+      "supply": "intra",
+      "paidOn": "",
+      "lines": [
+        {
+          "itemId": "t2",
+          "desc": "Mechanical Keyboard RGB",
+          "hsn": "8471",
+          "qty": 3,
+          "rate": 3499,
+          "tax": 18
+        },
+        {
+          "itemId": "t3",
+          "desc": "USB-C Charging Cable 2m",
+          "hsn": "8544",
+          "qty": 10,
+          "rate": 499,
+          "tax": 18
+        }
+      ],
+      "discount": {
+        "type": "pct",
+        "value": 0
+      },
+      "notes": "",
+      "terms": "Payment is due within 15 days. Thank you for your business.",
+      "stockApplied": false,
+      "sample": true
+    },
+    {
+      "id": "i5",
+      "number": "INV-0005",
+      "clientId": "c2",
+      "issue": "2026-11-14",
+      "due": "2026-11-29",
+      "status": "sent",
+      "supply": "inter",
+      "paidOn": "",
+      "lines": [
+        {
+          "itemId": "t4",
+          "desc": "27\" 4K IPS Monitor",
+          "hsn": "8528",
+          "qty": 1,
+          "rate": 24999,
+          "tax": 28
+        },
+        {
+          "itemId": "t5",
+          "desc": "Consulting hour",
+          "hsn": "9983",
+          "qty": 4,
+          "rate": 2500,
+          "tax": 18
+        }
+      ],
+      "discount": {
+        "type": "pct",
+        "value": 0
+      },
+      "notes": "",
+      "terms": "Payment is due within 15 days. Thank you for your business.",
+      "stockApplied": false,
+      "sample": true
+    },
+    {
+      "id": "i6",
+      "number": "INV-0006",
+      "clientId": "c1",
+      "issue": "2026-12-01",
+      "due": "2026-12-16",
+      "status": "sent",
+      "supply": "intra",
+      "paidOn": "",
+      "lines": [
+        {
+          "itemId": "t1",
+          "desc": "Wireless Ergonomic Mouse",
+          "hsn": "8471",
+          "qty": 5,
+          "rate": 1250,
+          "tax": 18
+        }
+      ],
+      "discount": {
+        "type": "pct",
+        "value": 0
+      },
+      "notes": "",
+      "terms": "Payment is due within 15 days. Thank you for your business.",
+      "stockApplied": false,
+      "sample": true
+    },
+    {
+      "id": "i7",
+      "number": "INV-0007",
+      "clientId": "c3",
+      "issue": "2026-12-04",
+      "due": "2026-12-19",
+      "status": "draft",
+      "supply": "inter",
+      "paidOn": "",
+      "lines": [
+        {
+          "itemId": "t2",
+          "desc": "Mechanical Keyboard RGB",
+          "hsn": "8471",
+          "qty": 2,
+          "rate": 3499,
+          "tax": 18
+        }
+      ],
+      "discount": {
+        "type": "pct",
+        "value": 0
+      },
+      "notes": "",
+      "terms": "Payment is due within 15 days. Thank you for your business.",
+      "stockApplied": false,
+      "sample": true
+    }
+  ]
+}

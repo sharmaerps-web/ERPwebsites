@@ -1,0 +1,979 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SharmaERP - GST billing and inventory</title>
+<link rel="icon" type="image/jpeg" href="logo.jpg">
+<link rel="apple-touch-icon" href="logo.jpg">
+<style>
+:root{
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,Menlo,Consolas,monospace;
+  --bg:#fff;--surface:#F4F8FB;--ink:#0B2545;--ink-2:#4B5F78;--line:#D9E3EC;
+  --green:#0C7C3C;--green-bright:#2FD27B;--green-soft:#E3F5EA;--on-green:#fff;
+  --hero-bg:#0B2545;--hero-ink:#F2F6FB;--hero-ink-2:#B5C4D8;--hero-line:#27466F;
+  --bar-out:#16386A;--focus:#1B6FE0;--shadow:0 18px 40px -22px rgba(11,37,69,.45);
+  --st-draft-bg:#E8EDF3;--st-draft-fg:#43566F;--st-sent-bg:#E1ECFA;--st-sent-fg:#174A92;
+  --st-paid-bg:#DFF3E7;--st-paid-fg:#0A6A33;--st-over-bg:#FDE9E7;--st-over-fg:#A62A1E;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#08162B;--surface:#0D2040;--ink:#E9EFF7;--ink-2:#9FB2CB;--line:#203A61;
+  --green:#2BC46E;--green-soft:#0F3322;--on-green:#04210F;--hero-bg:#050F20;--hero-line:#1C355B;
+  --bar-out:#5C8AD0;--focus:#6FA8FF;--shadow:0 18px 40px -22px rgba(0,0,0,.8);
+  --st-draft-bg:#1B2F4E;--st-draft-fg:#B7C6DA;--st-sent-bg:#17335E;--st-sent-fg:#9CC1FA;
+  --st-paid-bg:#0F3322;--st-paid-fg:#6FE0A1;--st-over-bg:#4A1D1A;--st-over-fg:#FFA79E;color-scheme:dark}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.55;overflow-x:hidden}
+h1,h2,h3{line-height:1.12;letter-spacing:-.015em;margin:0}
+h1{font-size:clamp(2rem,5vw,3.4rem)}h2{font-size:clamp(1.5rem,3vw,2.1rem)}h3{font-size:1.15rem}
+p{margin:0}a{color:inherit}
+.muted{color:var(--ink-2)}.num{font-variant-numeric:tabular-nums}.mono{font-family:var(--mono)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:4px}
+.wrap{max-width:1160px;margin:0 auto;padding:0 16px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.eyebrow{font-size:.78rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--green)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-weight:650;font-size:.93rem;line-height:1;padding:12px 18px;border-radius:10px;border:1.5px solid transparent;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:var(--green);color:var(--on-green)}.btn-primary:hover{filter:brightness(1.08)}
+.btn-outline{background:transparent;border-color:var(--line);color:var(--ink)}.btn-outline:hover{background:var(--surface)}
+.btn-onhero{background:transparent;border-color:var(--hero-line);color:var(--hero-ink)}
+.btn-danger{background:transparent;border-color:var(--st-over-fg);color:var(--st-over-fg)}
+.btn-danger.armed{background:var(--st-over-fg);color:var(--bg)}
+.btn-wa{background:#1FA855;color:#fff}
+.btn-lg{padding:15px 24px;font-size:1rem}.btn-sm{padding:8px 12px;font-size:.84rem;border-radius:8px}
+/* download bar */
+.dl-bar{background:var(--hero-bg);color:var(--hero-ink);border-bottom:1px solid var(--hero-line)}
+.dl-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px 16px}
+.dl-card{display:flex;align-items:center;gap:12px;border:1px solid var(--hero-line);border-radius:12px;padding:10px 14px;min-width:0}
+.dl-card svg{flex:none}
+.dl-card .t{flex:1;min-width:0;line-height:1.25}
+.dl-card .t b{display:block;font-size:.95rem}
+.dl-card .t span{font-size:.8rem;color:var(--hero-ink-2)}
+.dl-help{display:none;padding:0 16px 14px;font-size:.88rem;color:var(--hero-ink-2)}
+.dl-help.open{display:block}
+.dl-help b{color:var(--hero-ink)}
+@media (max-width:640px){.dl-grid{grid-template-columns:1fr}}
+/* header */
+.site-header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.hdr{display:flex;align-items:center;gap:16px;min-height:62px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;font-size:1.2rem}
+.brand-logo{width:34px;height:34px;border-radius:8px;object-fit:cover;display:block}
+.nav{display:flex;gap:4px;margin-left:auto;align-items:center}
+.nav a{text-decoration:none;font-weight:550;font-size:.94rem;padding:8px 12px;border-radius:8px;color:var(--ink-2)}
+.nav a:hover,.nav a[aria-current]{background:var(--surface);color:var(--ink)}
+.nav .btn{color:var(--on-green)}
+.burger{display:none;margin-left:auto;background:transparent;border:1.5px solid var(--line);border-radius:10px;width:44px;height:44px;cursor:pointer;color:var(--ink);font-size:1.3rem}
+@media (max-width:860px){.burger{display:block}.nav{display:none;position:absolute;left:0;right:0;top:100%;background:var(--bg);border-bottom:1px solid var(--line);flex-direction:column;align-items:stretch;padding:10px 16px 16px}.nav.open{display:flex}}
+/* hero + sections */
+.hero{background:var(--hero-bg);color:var(--hero-ink)}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center;padding:68px 0 76px}
+.hero-grid>*{min-width:0}
+.hero .eyebrow{color:var(--green-bright)}.hero h1 em{font-style:normal;color:var(--green-bright)}
+.lede{font-size:1.12rem;color:var(--hero-ink-2);max-width:34em;margin-top:18px}
+.cta-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.ticks{list-style:none;padding:0;margin:26px 0 0;display:flex;flex-wrap:wrap;gap:8px 20px;color:var(--hero-ink-2);font-size:.92rem}
+.ticks li::before{content:"";display:inline-block;width:.55em;height:.55em;border-radius:50%;background:var(--green-bright);margin-right:8px}
+@media (max-width:900px){.hero-grid{grid-template-columns:1fr;gap:36px;padding:44px 0 52px}}
+.section{padding:68px 0}.section.alt{background:var(--surface)}
+.section-head{max-width:40rem;margin-bottom:32px}.section-head p{margin-top:10px;color:var(--ink-2)}
+.cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.cols3>div{border-top:2px solid var(--green);padding-top:14px}.cols3 p{color:var(--ink-2);margin-top:6px}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+@media (max-width:860px){.cols3,.cols2{grid-template-columns:1fr}.section{padding:48px 0}}
+.compare{width:100%;border-collapse:collapse;font-size:.95rem}
+.compare th,.compare td{padding:12px 10px;border-bottom:1px solid var(--line);text-align:left}
+.compare th{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+.checks{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:10px}
+.checks li{padding-left:26px;position:relative}
+.checks li::before{content:"";position:absolute;left:0;top:.38em;width:15px;height:15px;border-radius:50%;background:var(--green-soft);border:2px solid var(--green)}
+.faq details{border-top:1px solid var(--line);padding:16px 0}.faq details:last-child{border-bottom:1px solid var(--line)}
+.faq summary{cursor:pointer;font-weight:650}.faq p{margin-top:8px;color:var(--ink-2)}
+.pricing{display:grid;grid-template-columns:repeat(2,1fr);gap:22px;max-width:820px}
+@media (max-width:760px){.pricing{grid-template-columns:1fr}}
+.plan{border:1.5px solid var(--line);border-radius:16px;padding:26px;display:flex;flex-direction:column;gap:14px}
+.plan.main{border-color:var(--green);box-shadow:var(--shadow)}
+.plan .price{font-size:2.4rem;font-weight:800;letter-spacing:-.03em}.plan .price small{font-size:1rem;font-weight:500;color:var(--ink-2)}
+.cta-band{background:var(--hero-bg);color:var(--hero-ink);padding:56px 0}
+.cta-band .wrap{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:center;justify-content:space-between}
+.cta-band p{color:var(--hero-ink-2);margin-top:6px}
+.page-head{padding:50px 0 30px;border-bottom:1px solid var(--line);background:var(--surface)}
+.page-head p{margin-top:10px;color:var(--ink-2);max-width:40rem}
+.page-body{padding:40px 16px 64px}
+.prose{max-width:46rem}.prose h2{font-size:1.4rem;margin-top:30px}.prose p,.prose li{color:var(--ink-2);margin-top:10px}
+footer{border-top:1px solid var(--line);background:var(--surface);padding:32px 0;font-size:.9rem;color:var(--ink-2)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
+footer a{text-decoration:none;margin-right:16px}
+/* paper (invoice) */
+.paper{--pi:#0B2545;--pi2:#566A84;--pl:#DDE5EE;background:#fff;color:var(--pi);border-radius:14px;padding:26px;box-shadow:var(--shadow);position:relative;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.p-top{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.p-title{font-weight:800;font-size:1.4rem;letter-spacing:-.02em}
+.p-sub{color:var(--pi2);font-size:.85rem}.p-meta{text-align:right;font-size:.85rem;color:var(--pi2)}.p-meta b{color:var(--pi)}
+.paper table{width:100%;border-collapse:collapse;margin-top:18px;font-size:.88rem}
+.paper th{font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--pi2);text-align:left;padding:8px 6px;border-bottom:1.5px solid var(--pi)}
+.paper td{padding:9px 6px;border-bottom:1px solid var(--pl);vertical-align:top}
+.paper .r{text-align:right}
+.tot{margin-left:auto;margin-top:14px;width:min(100%,300px);font-size:.9rem}
+.tot div{display:flex;justify-content:space-between;padding:3px 6px;gap:12px}
+.tot .grand{border-top:1.5px solid var(--pi);margin-top:6px;padding-top:9px;font-weight:800;font-size:1.1rem}
+.doc-block{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px;font-size:.9rem}
+.doc-block h5{margin:0 0 4px;font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--pi2)}
+.doc-note{margin-top:16px;padding-top:12px;border-top:1px solid var(--pl);font-size:.85rem;color:var(--pi2);white-space:pre-line}
+.sign{margin-top:28px;text-align:right;font-size:.85rem;color:var(--pi2)}.sign b{display:block;margin-top:34px;color:var(--pi)}
+.stamp{position:absolute;right:22px;top:74px;border:2.5px solid #0C7C3C;color:#0C7C3C;font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:.85rem;padding:4px 12px;border-radius:6px;transform:rotate(-8deg);background:rgba(255,255,255,.85)}
+.sample-tag{position:absolute;left:26px;bottom:-12px;background:var(--green);color:var(--on-green);font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:999px}
+.doc-scroll{overflow-x:auto;padding-bottom:14px}.doc-scroll .paper{min-width:600px}
+/* app */
+.apptabs{display:flex;gap:4px;overflow-x:auto;padding:8px 0;border-bottom:1px solid var(--line)}
+.apptabs a{flex:none;text-decoration:none;font-weight:600;font-size:.92rem;padding:9px 14px;border-radius:9px;color:var(--ink-2)}
+.apptabs a:hover{background:var(--surface)}.apptabs a.on{background:var(--green-soft);color:var(--green)}
+.app-main{padding-top:26px;padding-bottom:60px;min-height:70vh}
+.app-title{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;margin-bottom:20px}
+.app-title h1{font-size:clamp(1.5rem,3.4vw,2rem)}
+.banner{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;background:var(--surface);border:1px dashed var(--ink-2);border-radius:12px;padding:12px 16px;margin-bottom:18px;font-size:.92rem}
+.banner.warn{border-color:var(--st-over-fg);background:var(--st-over-bg);color:var(--st-over-fg)}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:20px}
+.tile{border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
+.tile .k{font-size:.76rem;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+.tile .v{font-size:1.5rem;font-weight:750;margin-top:6px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.tile .s{font-size:.84rem;color:var(--ink-2)}.tile.over .v{color:var(--st-over-fg)}.tile.good .v{color:var(--green)}
+.panel{border:1px solid var(--line);border-radius:14px;padding:20px;min-width:0;margin-bottom:16px}
+.panel h2{font-size:1.15rem;margin-bottom:12px}
+.grid-2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;align-items:start}
+.grid-2 .panel{margin-bottom:0}
+@media (max-width:980px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-2{grid-template-columns:1fr}.grid-2 .panel{margin-bottom:16px}}
+.legend{display:flex;gap:16px;font-size:.85rem;color:var(--ink-2);margin-bottom:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+.chart{width:100%;height:auto;display:block}.chart text{font-size:11.5px;fill:var(--ink-2)}
+.chart .grid{stroke:var(--line)}.b-paid{fill:var(--green)}.b-out{fill:var(--bar-out)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:.76rem;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.pill i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.st-draft{background:var(--st-draft-bg);color:var(--st-draft-fg)}.st-sent{background:var(--st-sent-bg);color:var(--st-sent-fg)}
+.st-paid{background:var(--st-paid-bg);color:var(--st-paid-fg)}.st-overdue,.st-low{background:var(--st-over-bg);color:var(--st-over-fg)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:.86rem;font-weight:600;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink-2);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.rows{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.row{display:grid;grid-template-columns:110px minmax(0,1.5fr) minmax(0,1.1fr) 110px 140px;grid-template-areas:"num client dates pill total";gap:12px;align-items:center;width:100%;text-align:left;padding:13px 16px;background:transparent;border:0;border-bottom:1px solid var(--line);font:inherit;color:inherit;cursor:pointer}
+.row:last-child{border-bottom:0}.row:hover{background:var(--surface)}
+.a-num{grid-area:num;font-family:var(--mono);font-size:.86rem}.a-client{grid-area:client;font-weight:600;overflow-wrap:anywhere}
+.a-dates{grid-area:dates;font-size:.86rem;color:var(--ink-2)}.a-pill{grid-area:pill}.a-total{grid-area:total;text-align:right;font-weight:650;font-variant-numeric:tabular-nums}
+.row.static{cursor:default}.row.static:hover{background:transparent}
+.cl-row{grid-template-columns:minmax(0,1.4fr) minmax(0,1.2fr) 160px auto;grid-template-areas:"client dates total act"}
+.a-act{grid-area:act;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+@media (max-width:720px){.row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"num total" "client pill" "dates dates";gap:6px 12px}.cl-row{grid-template-areas:"client total" "dates dates" "act act"}.a-act{justify-content:flex-start}}
+.empty{text-align:center;padding:40px 20px;color:var(--ink-2)}.empty h3{color:var(--ink);margin-bottom:6px}.empty .btn{margin-top:14px}
+/* forms */
+.form-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.form-grid .span2{grid-column:span 2}.form-grid .span4{grid-column:1/-1}
+.form-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}.form-grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:760px){.form-grid,.form-grid.three{grid-template-columns:repeat(2,minmax(0,1fr))}.form-grid .span2{grid-column:1/-1}}
+@media (max-width:440px){.form-grid,.form-grid.three,.form-grid.two{grid-template-columns:1fr}}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field label{font-size:.8rem;font-weight:650;color:var(--ink-2)}
+.field input,.field select,.field textarea{font:inherit;font-size:.96rem;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:9px;padding:10px 12px;width:100%;min-width:0}
+.field textarea{resize:vertical;min-height:80px}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px var(--green-soft)}
+.hint{font-size:.78rem;color:var(--ink-2)}
+.err{background:var(--st-over-bg);color:var(--st-over-fg);border-radius:9px;padding:10px 14px;font-weight:600;font-size:.92rem;margin-bottom:14px}
+.ln{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr) minmax(0,.8fr) minmax(0,1.1fr) minmax(0,.8fr) minmax(0,1.2fr) 40px;gap:10px;align-items:end;padding:12px 0;border-bottom:1px solid var(--line)}
+.ln-amt{display:flex;flex-direction:column;gap:6px;text-align:right;font-variant-numeric:tabular-nums}
+.ln-amt .lbl{font-size:.8rem;font-weight:650;color:var(--ink-2)}.ln-amt output{padding:10px 0;font-weight:650}
+.icon-btn{width:40px;height:40px;border-radius:9px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink-2);cursor:pointer;font-size:1.2rem}
+.icon-btn:hover{color:var(--st-over-fg);border-color:var(--st-over-fg)}
+@media (max-width:860px){.ln{grid-template-columns:repeat(3,minmax(0,1fr))}.ln-desc{grid-column:1/-1}.ln-amt{text-align:left}.ln .icon-btn{justify-self:end}}
+.totals-box{margin-left:auto;width:min(100%,340px);display:grid;gap:6px;font-variant-numeric:tabular-nums}
+.totals-box div{display:flex;justify-content:space-between;gap:12px}
+.totals-box .grand{border-top:1.5px solid var(--ink);padding-top:10px;margin-top:4px;font-weight:750;font-size:1.25rem}
+.actions{display:flex;flex-wrap:wrap;gap:10px}.actions.end{justify-content:flex-end}
+.doc-wrap{max-width:860px}
+textarea.code{font-family:var(--mono);font-size:.8rem;min-height:150px}
+.pre{white-space:pre-wrap;overflow-wrap:anywhere}
+#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:10px;font-weight:600;font-size:.92rem;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50;max-width:calc(100vw - 32px)}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media print{
+  body *{visibility:hidden}
+  .paper,.paper *{visibility:visible}
+  .paper{position:absolute;left:0;top:0;width:100%;box-shadow:none;border-radius:0}
+  .doc-scroll .paper{min-width:0}.sample-tag{display:none}
+}
+</style>
+</head>
+<body>
+<section class="dl-bar" aria-label="Download SharmaERP">
+  <div class="wrap dl-grid">
+    <div class="dl-card" data-act="dl-pc" style="cursor:pointer">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2FD27B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+      <div class="t"><b>Download for computer</b><span>Offline copy for Windows, Mac or Linux</span></div>
+      <button class="btn btn-primary btn-sm" type="button" data-act="dl-pc">Download</button>
+    </div>
+    <div class="dl-card">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2FD27B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>
+      <div class="t"><b>Download for mobile</b><span>Install on your phone home screen</span></div>
+      <button class="btn btn-primary btn-sm" type="button" data-act="dl-mobile" aria-expanded="false" aria-controls="dl-help">Install</button>
+    </div>
+  </div>
+  <div class="wrap"><div class="dl-help" id="dl-help">
+    <p><b>Android (Chrome):</b> open this page, tap the &#8942; menu, then <b>Add to Home screen</b> or <b>Install app</b>.</p>
+    <p style="margin-top:6px"><b>iPhone (Safari):</b> tap the Share button, then <b>Add to Home Screen</b>.</p>
+    <p style="margin-top:6px">Your invoices are saved on the device you use. Use the Backup tab to move data between phone and computer.</p>
+  </div></div>
+</section>
+<header class="site-header"><div class="wrap hdr">
+  <a class="brand" href="#home" aria-label="SharmaERP home">
+    <img class="brand-logo" src="logo.jpg" alt="SharmaERP logo">
+    <span>SharmaERP</span>
+  </a>
+  <button class="burger" id="burger" data-act="menu" aria-expanded="false" aria-controls="nav" aria-label="Open menu">&#9776;</button>
+  <nav class="nav" id="nav" aria-label="Main">
+    <a href="#features" data-r="features">Features</a>
+    <a href="#pricing" data-r="pricing">Pricing</a>
+    <a href="#about" data-r="about">About</a>
+    <a href="#contact" data-r="contact">Contact</a>
+    <a href="#terms" data-r="terms">Terms &amp; Conditions</a>
+    <a class="btn btn-primary btn-sm" href="#app-dashboard" data-r="app">Open the app</a>
+  </nav>
+</div></header>
+<main id="view"></main>
+<footer><div class="wrap">
+  <div><b>SharmaERP</b> &middot; Your invoices stay in your own browser.</div>
+  <div><a href="#privacy">Privacy</a><a href="#terms">Terms &amp; Conditions</a><a href="#contact">Contact</a></div>
+  <div class="fine">&copy; 2026 SharmaERP</div>
+</div></footer>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+var CONTACT_EMAIL='hello@yourdomain.example'; /* change this to your real email */
+var KEY='sharmaerp.v2';
+var $=function(s,r){return (r||document).querySelector(s)};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var uid=function(){return Math.random().toString(36).slice(2,9)};
+var GSTIN_RE=/^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
+var badGstin=function(s){return !!s&&!GSTIN_RE.test(s.toUpperCase())};
+
+/* ---------- money + tax ---------- */
+function r2(x){return Math.round((x+Number.EPSILON)*100)/100}
+function calcTotals(inv){
+  var lines=inv.lines||[],sub=0;
+  lines.forEach(function(l){sub+=(+l.qty||0)*(+l.rate||0)});
+  sub=r2(sub);
+  var dv=+((inv.discount&&inv.discount.value)||0),disc;
+  if(inv.discount&&inv.discount.type==='pct')disc=r2(sub*Math.min(Math.max(dv,0),100)/100);
+  else disc=r2(Math.min(Math.max(dv,0),sub));
+  var ratio=sub>0?(sub-disc)/sub:0,byRate={};
+  lines.forEach(function(l){
+    var k=String(+l.tax||0);
+    byRate[k]=(byRate[k]||0)+(+l.qty||0)*(+l.rate||0)*ratio*(+l.tax||0)/100;
+  });
+  var tax=0;
+  Object.keys(byRate).forEach(function(k){byRate[k]=r2(byRate[k]);tax+=byRate[k]});
+  tax=r2(tax);
+  return {sub:sub,disc:disc,tax:tax,total:r2(sub-disc+tax),byRate:byRate};
+}
+/* tax rows as [label, amount]; intra-state splits into CGST + SGST, inter-state is IGST */
+function taxRows(t,supply){
+  var out=[];
+  Object.keys(t.byRate).sort(function(a,b){return a-b}).forEach(function(k){
+    var a=t.byRate[k];if(!(+k>0))return;
+    if(supply==='inter')out.push(['IGST '+k+'%',a]);
+    else{var h=r2(a/2);out.push(['CGST '+(k/2)+'%',h]);out.push(['SGST '+(k/2)+'%',r2(a-h)])}
+  });
+  return out;
+}
+
+/* ---------- dates ---------- */
+function iso(d){var p=function(n){return String(n).padStart(2,'0')};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}
+function isoToday(){return iso(new Date())}
+function addDays(s,n){var d=new Date(s+'T00:00:00');d.setDate(d.getDate()+n);return iso(d)}
+function fmtDate(s){if(!s)return '';return new Date(s+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}
+
+/* ---------- data ---------- */
+var storageOK=true;
+function defaultBiz(){return {name:'Your Business Name',gstin:'',state:'',email:'',phone:'',address:'',bankName:'',accountNo:'',ifsc:'',upi:'',prefix:'INV-',nextNo:1,defaultTax:18,defaultDue:15,terms:'Payment is due within 15 days. Thank you for your business.'}}
+function seed(){
+  var t=isoToday(),biz=defaultBiz();biz.state='Maharashtra';
+  var clients=[
+    {id:'c1',name:'Sharma Electronics',gstin:'27AABCS1429B1Z2',state:'Maharashtra',phone:'9820011223',email:'sharma@example.com',address:'Mumbai, Maharashtra',sample:true},
+    {id:'c2',name:'Apex Tech Solutions',gstin:'29AAACA9876C1Z9',state:'Karnataka',phone:'9845033445',email:'accounts@apex.example',address:'Bengaluru, Karnataka',sample:true},
+    {id:'c3',name:'Verma Departmental Store',gstin:'07AAPCV5544D1Z0',state:'Delhi',phone:'9811166778',email:'',address:'Delhi',sample:true}];
+  var items=[
+    {id:'t1',name:'Wireless Ergonomic Mouse',sku:'MOU-001',hsn:'8471',rate:1250,tax:18,stock:45,reorder:10,sample:true},
+    {id:'t2',name:'Mechanical Keyboard RGB',sku:'KEY-009',hsn:'8471',rate:3499,tax:18,stock:12,reorder:10,sample:true},
+    {id:'t3',name:'USB-C Charging Cable 2m',sku:'CAB-012',hsn:'8544',rate:499,tax:18,stock:8,reorder:10,sample:true},
+    {id:'t4',name:'27" 4K IPS Monitor',sku:'MON-027',hsn:'8528',rate:24999,tax:28,stock:15,reorder:5,sample:true},
+    {id:'t5',name:'Consulting hour',sku:'',hsn:'9983',rate:2500,tax:18,stock:'',reorder:'',sample:true}];
+  var I=function(id){return items.filter(function(x){return x.id===id})[0]};
+  var ln=function(id,q){var i=I(id);return {itemId:id,desc:i.name,hsn:i.hsn,qty:q,rate:i.rate,tax:i.tax}};
+  var defs=[['c1',150,15,'paid','intra',[ln('t1',10)]],['c2',110,15,'paid','inter',[ln('t4',2)]],['c3',70,30,'paid','inter',[ln('t5',12)]],
+    ['c1',40,15,'sent','intra',[ln('t2',3),ln('t3',10)]],['c2',20,15,'sent','inter',[ln('t4',1),ln('t5',4)]],['c1',3,15,'sent','intra',[ln('t1',5)]],['c3',0,15,'draft','inter',[ln('t2',2)]]];
+  var invoices=defs.map(function(d,i){var issue=addDays(t,-d[1]);
+    return {id:'i'+(i+1),number:'INV-'+String(i+1).padStart(4,'0'),clientId:d[0],issue:issue,due:addDays(issue,d[2]),status:d[3],supply:d[4],
+      paidOn:d[3]==='paid'?addDays(issue,Math.min(d[2],10)):'',lines:d[5],discount:{type:'pct',value:0},notes:'',terms:biz.terms,stockApplied:false,sample:true}});
+  biz.nextNo=defs.length+1;
+  return {biz:biz,clients:clients,items:items,invoices:invoices};
+}
+function normalize(x){return {biz:Object.assign(defaultBiz(),x.biz||{}),clients:x.clients||[],items:x.items||[],invoices:x.invoices||[]}}
+var API_BASE=(location.port==='3000'||(!location.port&&location.protocol.indexOf('http')===0))?'':'http://localhost:3000';
+var backendOK=false;
+function api(path,opts){
+  return fetch(API_BASE+path,Object.assign({headers:{'Content-Type':'application/json'}},opts||{})).then(function(r){
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    return r.json();
+  });
+}
+function load(){
+  try{var r=localStorage.getItem(KEY);if(r)return normalize(JSON.parse(r))}catch(e){}
+  var s=seed();try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){storageOK=false}return s;
+}
+var db=load();
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(db));storageOK=true}catch(e){storageOK=false}
+  if(typeof fetch==='function'){
+    api('/api/data',{method:'PUT',body:JSON.stringify(db)}).then(function(){backendOK=true}).catch(function(){backendOK=false});
+  }
+}
+function initBackend(){
+  if(typeof fetch!=='function')return;
+  api('/api/data').then(function(data){
+    backendOK=true;
+    db=normalize(data);
+    try{localStorage.setItem(KEY,JSON.stringify(db));storageOK=true}catch(e){}
+    render(false);
+  }).catch(function(){backendOK=false});
+}
+function money(n){try{return new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR'}).format(n||0)}catch(e){return '\u20B9'+(n||0).toFixed(2)}}
+function compact(n){try{return new Intl.NumberFormat('en-IN',{notation:'compact',maximumFractionDigits:1}).format(n)}catch(e){return String(n)}}
+function statusOf(inv){return (inv.status==='sent'&&inv.due&&inv.due<isoToday())?'overdue':inv.status}
+var STATUS_LABEL={draft:'Draft',sent:'Sent',overdue:'Overdue',paid:'Paid'};
+function pill(st){return '<span class="pill st-'+st+'"><i></i>'+STATUS_LABEL[st]+'</span>'}
+function clientOf(id){return db.clients.filter(function(c){return c.id===id})[0]}
+function itemOf(id){return db.items.filter(function(c){return c.id===id})[0]}
+function nextNumber(){return db.biz.prefix+String(db.biz.nextNo).padStart(4,'0')}
+function hasSample(){return db.clients.concat(db.items,db.invoices).some(function(x){return x.sample})}
+function tracked(it){return it&&it.stock!==''&&it.stock!=null}
+function isLow(it){return tracked(it)&&it.reorder!==''&&it.reorder!=null&&(+it.stock)<=(+it.reorder)}
+function supplyFor(clientId){
+  var c=clientOf(clientId),b=db.biz.state;
+  if(c&&c.state&&b)return c.state.trim().toLowerCase()===b.trim().toLowerCase()?'intra':'inter';
+  return 'intra';
+}
+/* stock: dir=-1 when an invoice is issued, +1 when it is reversed */
+function applyStock(inv,dir){
+  inv.lines.forEach(function(l){var it=l.itemId&&itemOf(l.itemId);if(tracked(it))it.stock=(+it.stock||0)+dir*(+l.qty||0)});
+}
+
+/* ---------- toast + copy ---------- */
+var tt;
+function toast(m){var t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('on')},2600)}
+function copyText(txt){
+  var done=function(ok){toast(ok?'Copied to clipboard':'Copy is blocked here. Select the text and copy it by hand.')};
+  var fb=function(){var ta=document.createElement('textarea');ta.value=txt;ta.style.cssText='position:fixed;opacity:0;top:0;left:0';document.body.appendChild(ta);ta.select();var ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();done(ok)};
+  try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(function(){done(true)},fb);else fb()}catch(e){fb()}
+}
+function download(name,text,type){
+  try{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type}));a.download=name;document.body.appendChild(a);a.click();a.remove();toast('Downloaded '+name)}
+  catch(e){toast('Download is blocked here. Use Copy instead.')}
+}
+
+/* ---------- router ---------- */
+var APP=[['app-dashboard','Dashboard'],['app-invoices','Invoices'],['app-customers','Customers'],['app-inventory','Inventory'],['app-business','Business'],['app-backup','Backup']];
+var PAGES=['home','features','pricing','about','contact','privacy','terms'];
+var appState=fresh(),pending=null,draft=null;
+function fresh(){return {editing:null,viewing:null,filter:'all',q:'',editClient:null,editItem:null,arm:null,contactOut:null}}
+function route(){
+  var h=(location.hash||'').replace(/^#/,'');if(h==='app')h='app-dashboard';
+  if(PAGES.indexOf(h)>-1)return h;
+  if(APP.some(function(s){return s[0]===h}))return h;
+  return 'home';
+}
+function openApp(section,state){
+  var st=Object.assign(fresh(),state||{});
+  if(location.hash.replace(/^#/,'')===section){appState=st;render(true)}else{pending=st;location.hash=section}
+}
+window.addEventListener('hashchange',function(){
+  appState=pending||fresh();pending=null;if(!appState.editing)draft=null;render(true);closeMenu();
+});
+function closeMenu(){var n=$('#nav'),b=$('#burger');n.classList.remove('open');b.setAttribute('aria-expanded','false')}
+function render(scroll){
+  var r=route(),isApp=r.indexOf('app-')===0,html;
+  if(isApp)html=appShell(r);
+  else html=({home:pgHome,features:pgFeatures,pricing:pgPricing,about:pgAbout,contact:pgContact,privacy:pgPrivacy,terms:pgTerms})[r]();
+  $('#view').innerHTML=html;
+  document.querySelectorAll('.nav a[data-r]').forEach(function(a){
+    if(a.dataset.r===(isApp?'app':r))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+  });
+  if(r==='app-invoices'&&appState.editing)renderLines();
+  if(scroll)window.scrollTo(0,0);
+}
+
+/* ---------- marketing pages ---------- */
+function newBtn(cls,label){return '<a class="btn '+cls+'" href="#app-invoices" data-act="new-invoice">'+label+'</a>'}
+function pgHome(){return '\
+<section class="hero"><div class="wrap hero-grid"><div>\
+ <p class="eyebrow">GST billing and inventory for small businesses</p>\
+ <h1 style="margin-top:14px">GST invoices in <em>two minutes</em>, stock updated on its own.</h1>\
+ <p class="lede">Add a client, pick items, and SharmaERP splits CGST, SGST or IGST for you, reduces your stock, and tracks what is sent, paid and overdue. No account, no setup call.</p>\
+ <div class="cta-row">'+newBtn('btn-primary btn-lg','Create an invoice')+'<a class="btn btn-onhero btn-lg" href="#features">See what it does</a></div>\
+ <ul class="ticks"><li>Free to use</li><li>No sign-up</li><li>Works on your phone</li></ul>\
+ <p class="muted" style="margin-top:14px;color:var(--hero-ink-2);font-size:.88rem">On a phone, use your browser menu and choose Add to Home Screen to open it like an app.</p>\
+</div><div style="padding-bottom:14px"><div class="paper" role="img" aria-label="Example tax invoice for 38,350 rupees, marked paid">\
+ <div class="p-top"><div><div class="p-title">Tax invoice</div><div class="p-sub mono">INV-0042</div></div><div class="p-meta"><div>Issued <b>1 Nov 2026</b></div><div>Due <b>16 Nov 2026</b></div></div></div>\
+ <div class="stamp">Paid</div>\
+ <div class="doc-block"><div><h5>From</h5><b>Aarav Design Studio</b><br>Indiranagar, Bengaluru</div><div><h5>Bill to</h5><b>Apex Tech Solutions</b><br>Bengaluru, Karnataka</div></div>\
+ <table><thead><tr><th>Item</th><th class="r">Qty</th><th class="r">Rate</th><th class="r">Amount</th></tr></thead><tbody>\
+ <tr><td>Brand identity design</td><td class="r num">1</td><td class="r num">24,000.00</td><td class="r num">24,000.00</td></tr>\
+ <tr><td>Social media kit</td><td class="r num">1</td><td class="r num">8,500.00</td><td class="r num">8,500.00</td></tr></tbody></table>\
+ <div class="tot num"><div><span>Subtotal</span><span>\u20B932,500.00</span></div><div><span>CGST 9%</span><span>\u20B92,925.00</span></div><div><span>SGST 9%</span><span>\u20B92,925.00</span></div><div class="grand"><span>Total</span><span>\u20B938,350.00</span></div></div>\
+ <span class="sample-tag">Example</span></div></div></div></section>\
+<section class="section"><div class="wrap"><div class="section-head"><p class="eyebrow">How it works</p><h2 style="margin-top:10px">Three steps from nothing to a sent invoice</h2></div>\
+ <div class="cols3"><div><p class="eyebrow">Step 1</p><h3>Add your details</h3><p>Business name, GSTIN, state and bank or UPI details. They appear on every invoice.</p></div>\
+ <div><p class="eyebrow">Step 2</p><h3>Build the invoice</h3><p>Pick a client and saved items. Tax splits by state, discounts apply before tax, totals update as you type.</p></div>\
+ <div><p class="eyebrow">Step 3</p><h3>Share and track</h3><p>Print or save as PDF, send on WhatsApp, then mark it sent or paid. Late ones turn overdue automatically.</p></div></div></div></section>\
+<section class="section alt"><div class="wrap"><div class="section-head"><p class="eyebrow">Questions</p><h2 style="margin-top:10px">Before you start</h2></div>'+faq()+'</div></section>\
+<section class="cta-band"><div class="wrap"><div><h2>Your first invoice is a few taps away.</h2><p>Try it with the sample data first, then clear it.</p></div>'+newBtn('btn-primary btn-lg','Create an invoice')+'</div></section>'}
+function faq(){return '<div class="faq">\
+<details><summary>Where is my data stored?</summary><p>In your own browser, on the device you use. There are no accounts and nothing is uploaded. Clearing browser data removes it, so use the Backup tab regularly.</p></details>\
+<details><summary>Does it handle GST?</summary><p>Yes: tax rate per line, HSN code, GSTIN for you and your clients, and CGST plus SGST or IGST depending on states. It does not file returns or validate every rule, so confirm requirements with your accountant.</p></details>\
+<details><summary>Can I get a PDF?</summary><p>Open an invoice and press Print / Save PDF, then choose Save as PDF in your browser print dialog.</p></details>\
+<details><summary>Does stock reduce automatically?</summary><p>For items that track stock, quantity goes down when an invoice leaves Draft and comes back if you delete or edit it. Items with a blank stock field, like services, are not tracked.</p></details>\
+<details><summary>Is there a Windows or Android app?</summary><p>Not yet. SharmaERP runs in any browser, and you can add it to your phone home screen from the browser menu.</p></details></div>'}
+function pgFeatures(){
+  var f=[['GST invoices','Tax per line, HSN codes, GSTIN, automatic CGST + SGST or IGST by state, discounts before tax, notes and terms.'],
+   ['Inventory','SKU, HSN, rate, tax and stock per item. Stock drops when you issue an invoice and low-stock items are flagged on the dashboard.'],
+   ['Customer ledger','Each customer shows total billed, paid and still due, worked out from their invoices.'],
+   ['Status tracking','Draft, sent, paid, and overdue (automatic once the due date passes).'],
+   ['Dashboard','Outstanding, overdue, collected this month, low stock, and a six-month chart.'],
+   ['Share your way','Print or save as PDF, send on WhatsApp, or copy a clean text version.'],
+   ['Private and portable','Data stays in your browser. Back up as a file or text, export invoices as CSV, restore any time.'],
+   ['Made for phones','Forms, lists and invoices rearrange for small screens.']];
+  return '<section class="page-head"><div class="wrap"><p class="eyebrow">Features</p><h1 style="margin-top:10px">Everything you need to get paid</h1><p>A focused set of tools for billing and stock.</p></div></section>\
+  <section class="wrap page-body"><div class="faq">'+f.map(function(x){return '<details open><summary>'+x[0]+'</summary><p>'+x[1]+'</p></details>'}).join('')+'</div>\
+  <div class="panel" style="margin-top:30px"><h2>Not available yet</h2><p class="muted">Emailing invoices from the app, recurring invoices, partial payments, e-way bills, GST returns and syncing between devices. <a href="#contact">Tell us</a> which one you need.</p></div>\
+  <div class="cta-row" style="margin-top:26px">'+newBtn('btn-primary btn-lg','Try it now')+'</div></section>'}
+function pgPricing(){return '<section class="page-head"><div class="wrap"><p class="eyebrow">Pricing</p><h1 style="margin-top:10px">Free while you are getting started</h1><p>The full app is free today. Paid plans would only add features that need a server.</p></div></section>\
+<section class="wrap page-body"><div class="pricing"><div class="plan main"><div><h3>Free</h3><p class="muted">For freelancers and small shops</p></div><div class="price">\u20B90 <small>forever</small></div>\
+<ul class="checks"><li>Unlimited invoices, customers and items</li><li>CGST, SGST and IGST</li><li>Inventory with low-stock alerts</li><li>Print or PDF, WhatsApp, backup and CSV</li></ul>'+newBtn('btn-primary','Open the app')+'</div>\
+<div class="plan"><div><h3>Pro</h3><p class="muted">Planned, price not set</p></div><div class="price">Soon</div>\
+<ul class="checks"><li>Email invoices from the app</li><li>Sync across your devices</li><li>Recurring invoices</li><li>Multiple GSTINs</li></ul><a class="btn btn-outline" href="#contact">Tell us what you need</a></div></div>\
+<p class="muted" style="margin-top:22px;max-width:40rem">Anything you create on the Free plan will keep working when paid plans arrive.</p></section>'}
+function pgAbout(){return '<section class="page-head"><div class="wrap"><p class="eyebrow">About</p><h1 style="margin-top:10px">Billing that gets out of your way</h1><p>For the person sending their first invoice, and anyone tired of software that asks for more than it needs.</p></div></section>\
+<section class="wrap page-body"><div class="prose"><p style="color:var(--ink)">Many small businesses still bill from a document template or a message thread. That works until an invoice goes missing, a number repeats, or nobody remembers who has paid. SharmaERP gives you proper billing structure without the ceremony.</p></div>\
+<div class="cols3" style="margin-top:28px"><div><h3>Fast to first invoice</h3><p>No account and no tour. Open the app and start typing.</p></div><div><h3>Your data stays yours</h3><p>Everything lives in your browser. Nothing is sent to us.</p></div><div><h3>Clear numbers</h3><p>Totals, tax and status are shown plainly so you can trust what you send.</p></div></div>\
+<div class="cta-row" style="margin-top:30px">'+newBtn('btn-primary','Create an invoice')+'<a class="btn btn-outline" href="#contact">Get in touch</a></div></section>'}
+function pgContact(){
+  var out=appState.contactOut,cv=appState.cv||{n:'',m:'',t:'Question',g:''};
+  return '<section class="page-head"><div class="wrap"><p class="eyebrow">Contact</p><h1 style="margin-top:10px">Talk to us</h1><p>Questions, bug reports and feature requests are welcome.</p></div></section>\
+<section class="wrap page-body"><div class="cols2"><form data-form="contact" novalidate class="panel"><h2>Write a message</h2><div id="c-err" class="err" role="alert" hidden></div>\
+<div class="form-grid two">'+fld('c-name','Your name',cv.n)+fld('c-email','Your email',cv.m,{type:'email'})+'\
+<div class="field" style="grid-column:1/-1"><label for="c-topic">Topic</label><select id="c-topic">'+['Question','Bug report','Feature request','Something else'].map(function(x){return '<option'+(x===cv.t?' selected':'')+'>'+x+'</option>'}).join('')+'</select></div>\
+<div class="field" style="grid-column:1/-1"><label for="c-msg">Message</label><textarea id="c-msg" rows="5">'+esc(cv.g)+'</textarea></div></div>\
+<div class="actions" style="margin-top:14px"><button class="btn btn-primary" type="submit">Prepare message</button></div></form>\
+<div><div class="panel"><h2>Email us</h2><p class="muted">Submit the form to send your message to SharmaERP, or open it in your mail app.</p><p class="mono" style="margin-top:10px;overflow-wrap:anywhere">'+esc(CONTACT_EMAIL)+'</p></div>'+
+(out?'<div class="panel"><h2>'+(out.sent?'Message sent!':'Your message is ready')+'</h2>'+(out.sent?'<p class="muted" style="margin-bottom:10px">Your message has been saved on the server.</p>':'')+'<div class="field"><label for="c-out">Message</label><textarea id="c-out" class="code" readonly rows="7">'+esc(out.text)+'</textarea></div><div class="actions" style="margin-top:12px"><a class="btn btn-primary btn-sm" href="'+esc(out.mailto)+'">Open in mail app</a><button class="btn btn-outline btn-sm" type="button" data-act="copy-el" data-id="c-out">Copy message</button></div></div>':'')+'</div></div></section>'}
+function pgPrivacy(){return '<section class="page-head"><div class="wrap"><p class="eyebrow">Legal</p><h1 style="margin-top:10px">Privacy</h1><p>Last updated 1 November 2026</p></div></section>\
+<section class="wrap page-body"><div class="prose"><h2>What SharmaERP stores</h2><p>The invoices, customers, items and business details you enter are saved in your browser\'s local storage on your device. They are not sent to any server, because this app has no accounts and no database.</p>\
+<h2>What that means for you</h2><ul><li>Clearing browser data or using a private window can remove your data.</li><li>Your data is not available on other devices or browsers.</li><li>Anyone with access to your browser profile can see it.</li></ul><p>Use the Backup tab to keep a copy somewhere safe.</p>\
+<h2>Third parties</h2><p>This page loads no analytics, ads or external fonts.</p><h2>Questions</h2><p>Write to '+esc(CONTACT_EMAIL)+'.</p></div></section>'}
+function pgTerms(){return '<section class="page-head"><div class="wrap"><p class="eyebrow">Legal</p><h1 style="margin-top:10px">TERMS AND CONDITIONS</h1><p>SharmaERP &ndash; Business Management &amp; Accounting Application</p><p><b>Effective Date:</b> 04 December 2026<br><b>Application Name:</b> SharmaERP<br><b>Platform:</b> Android Mobile Application</p></div></section>\
+<section class="wrap page-body"><div class="prose">\
+<h2>1. Acceptance of Terms</h2>\
+<p>By downloading, installing, accessing, or using SharmaERP ("Application"), you agree to these Terms and Conditions.</p>\
+<p>If you do not agree with any of these terms, please discontinue using the Application.</p>\
+<h2>2. About SharmaERP</h2>\
+<p>SharmaERP is a business management and accounting application designed to help businesses manage their daily operations.</p>\
+<p>The Application may provide the following features:</p>\
+<ul><li>GST Invoice and Billing Generation.</li><li>Purchase and Sales Management.</li><li>Inventory and Stock Management.</li><li>Customer and Supplier (Party) Management.</li><li>Party Ledger and Account Management.</li><li>GST Reports and Tax Calculations.</li><li>Business Financial Reports.</li><li>Invoice PDF Generation and Sharing.</li><li>Backup and Restore functionality.</li></ul>\
+<p>Features may change, improve, or be updated from time to time.</p>\
+<h2>3. Data Storage and AsyncStorage</h2>\
+<p>SharmaERP uses React Native AsyncStorage for storing certain application data locally on the user\'s device.</p>\
+<p>You acknowledge and agree that:</p>\
+<ul><li>Certain business information may be stored locally on your Android device.</li><li>Your data may remain available offline without an active internet connection.</li><li>Local data storage is dependent on your device and application installation.</li><li>Clearing application data, uninstalling the Application, resetting your device, or experiencing device failure may result in permanent data loss.</li><li>AsyncStorage is not an encrypted database by default.</li><li>Users are responsible for regularly creating and maintaining backups of important business information.</li></ul>\
+<p>SharmaERP does not guarantee recovery of locally stored data if it is lost, deleted, corrupted, or inaccessible.</p>\
+<h2>4. User Responsibilities</h2>\
+<p>Users are responsible for:</p>\
+<ul><li>Providing accurate business information.</li><li>Entering correct customer and supplier details.</li><li>Maintaining accurate sales and purchase records.</li><li>Verifying invoice amounts, GST rates, and tax calculations.</li><li>Maintaining appropriate backups of business data.</li><li>Protecting their mobile devices and application access.</li><li>Ensuring that the Application is used for lawful business activities.</li></ul>\
+<p>Users must not misuse, reverse engineer, modify, or attempt unauthorized access to the Application.</p>\
+<h2>5. GST, Tax and Financial Information</h2>\
+<p>SharmaERP provides tools for generating invoices, calculating taxes, and preparing business reports.</p>\
+<p>However:</p>\
+<ul><li>The Application is a business management tool and does not replace professional accounting or tax advice.</li><li>Users must independently verify GST rates, tax calculations, invoice details, and statutory requirements.</li><li>Users are responsible for ensuring compliance with applicable Indian GST laws and regulations.</li><li>SharmaERP does not guarantee that every generated report or calculation will be accepted by tax authorities.</li><li>The Application does not independently guarantee GST return filing or submission unless such functionality is explicitly provided.</li></ul>\
+<h2>6. Invoice and PDF Generation</h2>\
+<p>Users can generate, download, save, or share invoices and other business documents through available application features.</p>\
+<p>Users are responsible for checking the accuracy of generated documents before sharing them with customers, suppliers, or authorities.</p>\
+<p>SharmaERP is not responsible for losses arising from incorrect information entered by users.</p>\
+<h2>7. Backup and Restore</h2>\
+<p>The Application may provide backup and restore functionality.</p>\
+<p>Users are responsible for:</p>\
+<ul><li>Creating regular backups.</li><li>Keeping backup files in a safe location.</li><li>Avoiding unauthorized access to backup files.</li><li>Restoring backups carefully.</li><li>Maintaining copies of important business records.</li></ul>\
+<p>SharmaERP cannot guarantee successful recovery in every situation, especially where backup files are damaged, incomplete, incompatible, or deleted.</p>\
+<h2>8. Data Privacy and Security</h2>\
+<p>SharmaERP respects users\' privacy.</p>\
+<p>Business and personal information may be stored locally using Android application storage and may also be processed by other services if corresponding online features are implemented.</p>\
+<p>Users should understand that local AsyncStorage is not encryption by itself.</p>\
+<p>We recommend that users protect their devices with appropriate screen locks and security measures.</p>\
+<p>For additional information about information collection, storage, processing, and sharing, please refer to the <a href="#privacy">SharmaERP Privacy Policy</a>.</p>\
+<h2>9. Application Availability and Updates</h2>\
+<p>We may periodically release updates to improve performance, security, functionality, and user experience.</p>\
+<p>We reserve the right to:</p>\
+<ul><li>Add new features.</li><li>Modify existing functionality.</li><li>Fix bugs and technical issues.</li><li>Discontinue certain features.</li><li>Release updates and improvements.</li></ul>\
+<p>We do not guarantee uninterrupted or error-free operation of the Application.</p>\
+<h2>10. Intellectual Property</h2>\
+<p>All rights relating to the SharmaERP name, branding, logos, application design, source code, interface, and original application materials belong to their respective owner.</p>\
+<p>Users may not copy, distribute, sell, modify, or reproduce any protected part of the Application without prior written permission.</p>\
+<h2>11. Limitation of Liability</h2>\
+<p>To the maximum extent permitted by applicable law, SharmaERP and its owner shall not be liable for:</p>\
+<ul><li>Loss of locally stored business data.</li><li>Incorrect information entered by users.</li><li>Errors in generated invoices or reports.</li><li>Business losses resulting from misuse of the Application.</li><li>Device failure or operating system issues.</li><li>Data loss resulting from uninstalling or resetting the device.</li><li>Interruptions caused by third-party services or network failures.</li></ul>\
+<p>Nothing in these Terms excludes liability that cannot legally be excluded under applicable law.</p>\
+<h2>12. Third-Party Services</h2>\
+<p>Certain features may depend on third-party services, including Android services, PDF generation tools, file-sharing applications, cloud services, or payment providers.</p>\
+<p>SharmaERP is not responsible for the independent policies, availability, or practices of third-party services.</p>\
+<h2>13. Termination of Use</h2>\
+<p>Users may stop using SharmaERP at any time by uninstalling the Application.</p>\
+<p>We reserve the right to restrict access or discontinue services where there is misuse, unlawful activity, or a violation of these Terms, subject to applicable law.</p>\
+<p>Users should export and back up their important business information before uninstalling the Application.</p>\
+<h2>14. Changes to These Terms</h2>\
+<p>We may update these Terms and Conditions periodically.</p>\
+<p>Updated terms will be made available through the Application or other appropriate communication channels.</p>\
+<p>Continued use of the Application after changes take effect constitutes acceptance of the revised terms, where permitted by applicable law.</p>\
+<h2>15. Governing Law</h2>\
+<p>These Terms and Conditions shall be governed by the laws of India.</p>\
+<p>Any disputes shall be subject to the jurisdiction of competent courts in India, subject to applicable law.</p>\
+<h2>16. Contact Information</h2>\
+<p>For questions, complaints, or support regarding SharmaERP, please contact:</p>\
+<p><b>Application:</b> SharmaERP<br><b>Developer / Owner:</b> [Your Name or Business Name]<br><b>Email:</b> [Your Support Email Address]<br><b>Address:</b> [Your Business Address]<br><b>Country:</b> India</p>\
+<hr style="border:0;border-top:1px solid var(--line);margin:28px 0">\
+<p><b>By using SharmaERP, you acknowledge that you have read, understood, and agreed to these Terms and Conditions.</b></p>\
+<p>&copy; 2026 SharmaERP. All Rights Reserved.</p>\
+</div></section>'}
+
+/* ---------- form helpers ---------- */
+function fld(id,label,val,o){o=o||{};return '<div class="field '+(o.cls||'')+'"><label for="'+id+'">'+label+'</label><input id="'+id+'" type="'+(o.type||'text')+'" value="'+esc(val)+'" '+(o.attr||'')+'>'+(o.hint?'<span class="hint">'+o.hint+'</span>':'')+'</div>'}
+function ta(id,label,val,rows,attr){return '<div class="field"><label for="'+id+'">'+label+'</label><textarea id="'+id+'" rows="'+(rows||3)+'" '+(attr||'')+'>'+esc(val)+'</textarea></div>'}
+function v(id){var e=document.getElementById(id);return e?e.value.trim():''}
+
+/* ---------- app shell ---------- */
+function appShell(r){
+  var tabs=APP.map(function(s){return '<a href="#'+s[0]+'" class="'+(s[0]===r?'on':'')+'"'+(s[0]===r?' aria-current="page"':'')+'>'+s[1]+'</a>'}).join('');
+  var body=({'app-dashboard':viewDashboard,'app-invoices':viewInvoices,'app-customers':viewClients,'app-inventory':viewItems,'app-business':viewBusiness,'app-backup':viewData})[r]();
+  var b='';
+  if(!storageOK)b+='<div class="banner warn" role="alert"><span>Your browser is blocking storage, so changes will be lost when you close this page. Use the Backup tab.</span></div>';
+  if(hasSample()&&r!=='app-backup')b+='<div class="banner"><span><b>You are looking at sample data.</b> Clear it when you are ready to use your own.</span><button class="btn btn-outline btn-sm" type="button" data-act="clear-sample">Clear sample data</button></div>';
+  return '<div class="wrap"><nav class="apptabs" aria-label="App sections">'+tabs+'</nav></div><div class="wrap app-main">'+b+body+'</div>';
+}
+
+/* ---------- dashboard ---------- */
+function niceStep(x){var p=Math.pow(10,Math.floor(Math.log10(x))),f=x/p;return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p}
+function chartHTML(){
+  var now=new Date(),months=[];
+  for(var i=5;i>=0;i--){var d=new Date(now.getFullYear(),now.getMonth()-i,1);months.push({key:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),label:d.toLocaleDateString('en-GB',{month:'short'}),paid:0,out:0})}
+  db.invoices.forEach(function(inv){
+    if(inv.status==='draft')return;
+    var m=months.filter(function(x){return x.key===String(inv.issue).slice(0,7)})[0];if(!m)return;
+    var t=calcTotals(inv).total;if(inv.status==='paid')m.paid+=t;else m.out+=t;
+  });
+  var max=Math.max.apply(null,months.map(function(m){return m.paid+m.out}).concat([0]));
+  if(!max)return '<p class="muted">Invoices you send will appear in this chart.</p>';
+  var step=niceStep(max/4),top=step*Math.ceil(max/step),W=480,H=240,L=46,R=8,T=10,B=28,pw=W-L-R,ph=H-T-B;
+  var y=function(val){return T+ph-(val/top)*ph};
+  var s='<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Invoiced amount per month for the last six months, split into paid and outstanding">';
+  for(var t=0;t<=top+step/2;t+=step)s+='<line class="grid" x1="'+L+'" x2="'+(W-R)+'" y1="'+y(t)+'" y2="'+y(t)+'"/><text x="'+(L-6)+'" y="'+(y(t)+4)+'" text-anchor="end">'+compact(t)+'</text>';
+  var gw=pw/6,bw=gw*.56;
+  months.forEach(function(m,i){
+    var x=L+i*gw+(gw-bw)/2,hp=(m.paid/top)*ph,ho=(m.out/top)*ph;
+    s+='<g><title>'+m.label+': paid '+money(m.paid)+', outstanding '+money(m.out)+'</title>';
+    if(m.paid>0)s+='<rect class="b-paid" x="'+x+'" y="'+(y(0)-hp)+'" width="'+bw+'" height="'+hp+'" rx="2"/>';
+    if(m.out>0)s+='<rect class="b-out" x="'+x+'" y="'+(y(0)-hp-ho)+'" width="'+bw+'" height="'+ho+'" rx="2"/>';
+    s+='<text x="'+(x+bw/2)+'" y="'+(H-9)+'" text-anchor="middle">'+m.label+'</text></g>';
+  });
+  return s+'</svg>';
+}
+function viewDashboard(){
+  var month=isoToday().slice(0,7),out=0,over=0,overN=0,paidM=0,outN=0;
+  db.invoices.forEach(function(inv){
+    var st=statusOf(inv),tot=calcTotals(inv).total;
+    if(st==='sent'){out+=tot;outN++}else if(st==='overdue'){over+=tot;overN++}
+    if(st==='paid'&&String(inv.paidOn||inv.issue).slice(0,7)===month)paidM+=tot;
+  });
+  var low=db.items.filter(isLow);
+  var recent=db.invoices.slice().sort(function(a,b){return b.issue.localeCompare(a.issue)||b.number.localeCompare(a.number)}).slice(0,5);
+  return '<div class="app-title"><h1>Dashboard</h1><button class="btn btn-primary" type="button" data-act="new-invoice">New invoice</button></div>\
+  <div class="tiles"><div class="tile"><div class="k">Outstanding</div><div class="v">'+money(out)+'</div><div class="s">'+outN+' invoice'+(outN===1?'':'s')+' waiting</div></div>\
+  <div class="tile over"><div class="k">Overdue</div><div class="v">'+money(over)+'</div><div class="s">'+overN+' past due</div></div>\
+  <div class="tile good"><div class="k">Collected this month</div><div class="v">'+money(paidM)+'</div><div class="s">Marked as paid</div></div>\
+  <div class="tile'+(low.length?' over':'')+'"><div class="k">Low stock</div><div class="v">'+low.length+'</div><div class="s">item'+(low.length===1?'':'s')+' at or below reorder level</div></div></div>\
+  <div class="grid-2"><div class="panel"><h2>Invoiced in the last six months</h2><div class="legend"><span><i style="background:var(--green)"></i>Paid</span><span><i style="background:var(--bar-out)"></i>Outstanding</span></div>'+chartHTML()+'</div>\
+  <div><div class="panel"><h2>Recent invoices</h2>'+(recent.length?'<div class="rows">'+recent.map(rowHTML).join('')+'</div>':'<div class="empty"><p>No invoices yet.</p></div>')+'<div class="actions" style="margin-top:12px"><a class="btn btn-outline btn-sm" href="#app-invoices">All invoices</a></div></div>'+
+  (low.length?'<div class="panel" style="margin-top:16px"><h2>Reorder soon</h2>'+low.map(function(i){return '<div style="display:flex;justify-content:space-between;gap:10px;padding:6px 0"><span>'+esc(i.name)+'</span><span class="pill st-low">'+i.stock+' left</span></div>'}).join('')+'</div>':'')+'</div></div>';
+}
+
+/* ---------- invoices ---------- */
+function rowHTML(inv){
+  var c=clientOf(inv.clientId),st=statusOf(inv);
+  return '<button type="button" class="row" data-act="view-inv" data-id="'+inv.id+'"><span class="a-num">'+esc(inv.number)+'</span><span class="a-client">'+esc(c?c.name:'Unknown client')+'</span><span class="a-dates">Issued '+fmtDate(inv.issue)+' &middot; Due '+fmtDate(inv.due)+'</span><span class="a-pill">'+pill(st)+'</span><span class="a-total">'+money(calcTotals(inv).total)+'</span></button>';
+}
+function listRows(){
+  var q=(appState.q||'').toLowerCase();
+  var rows=db.invoices.filter(function(i){
+    if(appState.filter!=='all'&&statusOf(i)!==appState.filter)return false;
+    if(q){var c=clientOf(i.clientId);return (i.number+' '+(c?c.name:'')).toLowerCase().indexOf(q)>-1}
+    return true;
+  }).sort(function(a,b){return b.issue.localeCompare(a.issue)||b.number.localeCompare(a.number)});
+  if(!db.invoices.length)return '<div class="empty"><h3>No invoices yet</h3><p>Create your first invoice and it will show up here.</p><button class="btn btn-primary" type="button" data-act="new-invoice">Create an invoice</button></div>';
+  if(!rows.length)return '<div class="empty"><h3>No invoices match</h3><p>Try a different search or status.</p></div>';
+  return '<div class="rows">'+rows.map(rowHTML).join('')+'</div>';
+}
+function viewInvoices(){
+  if(appState.editing)return invoiceForm();
+  if(appState.viewing)return invoiceDoc(appState.viewing);
+  var counts={all:db.invoices.length,draft:0,sent:0,overdue:0,paid:0};
+  db.invoices.forEach(function(i){counts[statusOf(i)]++});
+  var chips=['all','draft','sent','overdue','paid'].map(function(k){return '<button type="button" class="chip" data-act="filter" data-id="'+k+'" aria-pressed="'+(appState.filter===k)+'">'+(k==='all'?'All':STATUS_LABEL[k])+' '+counts[k]+'</button>'}).join('');
+  return '<div class="app-title"><h1>Invoices</h1><div class="actions"><button class="btn btn-outline" type="button" data-act="csv">Export CSV</button><button class="btn btn-primary" type="button" data-act="new-invoice">New invoice</button></div></div>\
+  <div class="toolbar"><div class="chips" role="group" aria-label="Filter by status">'+chips+'</div><div class="field" style="min-width:min(100%,240px)"><label class="vh" for="inv-q">Search invoices</label><input id="inv-q" type="search" placeholder="Search number or customer" value="'+esc(appState.q)+'"></div></div><div id="inv-list">'+listRows()+'</div>';
+}
+function newDraft(){
+  var t=isoToday(),cid=db.clients[0]?db.clients[0].id:'';
+  return {id:null,number:nextNumber(),clientId:cid,issue:t,due:addDays(t,+db.biz.defaultDue||0),status:'draft',supply:supplyFor(cid),
+    lines:[blankLine()],discount:{type:'pct',value:''},notes:'',terms:db.biz.terms,paidOn:'',stockApplied:false};
+}
+function blankLine(){return {itemId:'',desc:'',hsn:'',qty:1,rate:'',tax:db.biz.defaultTax}}
+function invoiceForm(){
+  var d=draft,isNew=!d.id;
+  var copts=db.clients.map(function(c){return '<option value="'+c.id+'"'+(c.id===d.clientId?' selected':'')+'>'+esc(c.name)+'</option>'}).join('');
+  var iopts='<option value="">Add a saved item</option>'+db.items.map(function(i){return '<option value="'+i.id+'">'+esc(i.name)+' ('+money(i.rate)+(tracked(i)?', '+i.stock+' in stock':'')+')</option>'}).join('');
+  var sel=function(val,opts){return opts.map(function(o){return '<option value="'+o[0]+'"'+(o[0]===val?' selected':'')+'>'+o[1]+'</option>'}).join('')};
+  return '<div class="app-title"><h1>'+(isNew?'New invoice':'Edit '+esc(d.number))+'</h1></div><form data-form="invoice" novalidate>\
+  <div id="f-error" class="err" role="alert" hidden tabindex="-1"></div>\
+  <div class="panel"><h2>Details</h2>'+(db.clients.length?'':'<div class="banner warn" role="alert"><span>Add a customer before you create an invoice.</span><button class="btn btn-outline btn-sm" type="button" data-act="goto-client">Add a customer</button></div>')+'\
+  <div class="form-grid"><div class="field span2"><label for="f-client">Customer</label><select id="f-client" data-f="clientId">'+(db.clients.length?copts:'<option value="">No customers yet</option>')+'</select></div>\
+  <div class="field"><label for="f-number">Invoice number</label><input id="f-number" data-f="number" value="'+esc(d.number)+'"></div>\
+  <div class="field"><label for="f-status">Status</label><select id="f-status" data-f="status">'+sel(d.status,[['draft','Draft'],['sent','Sent'],['paid','Paid']])+'</select></div>\
+  <div class="field"><label for="f-issue">Issue date</label><input id="f-issue" type="date" data-f="issue" value="'+esc(d.issue)+'"></div>\
+  <div class="field"><label for="f-due">Due date</label><input id="f-due" type="date" data-f="due" value="'+esc(d.due)+'"></div>\
+  <div class="field span2"><label for="f-supply">Place of supply</label><select id="f-supply" data-f="supply">'+sel(d.supply,[['intra','Same state: CGST + SGST'],['inter','Other state: IGST']])+'</select><span class="hint">Set automatically from your state and the customer\'s state. You can override it.</span></div></div></div>\
+  <div class="panel"><div class="toolbar" style="margin-bottom:0"><h2 style="margin:0">Items</h2><div class="field" style="min-width:min(100%,280px)"><label class="vh" for="f-additem">Add a saved item</label><select id="f-additem">'+iopts+'</select></div></div>\
+  <div id="lines"></div><div class="actions" style="margin-top:14px"><button class="btn btn-outline btn-sm" type="button" data-act="add-line">Add a line</button></div></div>\
+  <div class="panel"><div class="cols2"><div><div class="form-grid two" style="margin-bottom:14px">\
+  <div class="field"><label for="f-dtype">Discount type</label><select id="f-dtype" data-f="dtype">'+sel(d.discount.type,[['pct','Percentage'],['flat','Flat amount']])+'</select></div>\
+  <div class="field"><label for="f-dval">Discount</label><input id="f-dval" type="number" min="0" step="any" inputmode="decimal" data-f="dval" value="'+esc(d.discount.value)+'"></div></div>'+ta('f-notes','Notes',d.notes,3,'data-f="notes"')+'</div>\
+  <div><div class="totals-box" id="totals" aria-live="polite"></div></div></div><div style="margin-top:14px">'+ta('f-terms','Terms',d.terms,2,'data-f="terms"')+'</div></div>\
+  <div class="actions end" style="margin-top:16px"><button class="btn btn-outline" type="button" data-act="cancel-edit">Cancel</button><button class="btn btn-outline" type="submit">Save</button><button class="btn btn-primary" type="button" data-act="save-view">Save and preview</button></div></form>';
+}
+function linesHTML(){
+  return draft.lines.map(function(l,i){
+    var amt=(+l.qty||0)*(+l.rate||0),p='ln-'+i+'-';
+    return '<div class="ln"><div class="field ln-desc"><label for="'+p+'desc">Description</label><input id="'+p+'desc" data-lf="desc" data-i="'+i+'" value="'+esc(l.desc)+'" placeholder="What did you sell?"></div>\
+    <div class="field"><label for="'+p+'hsn">HSN</label><input id="'+p+'hsn" data-lf="hsn" data-i="'+i+'" value="'+esc(l.hsn)+'"></div>\
+    <div class="field"><label for="'+p+'qty">Qty</label><input id="'+p+'qty" type="number" min="0" step="any" inputmode="decimal" data-lf="qty" data-i="'+i+'" value="'+esc(l.qty)+'"></div>\
+    <div class="field"><label for="'+p+'rate">Rate</label><input id="'+p+'rate" type="number" min="0" step="any" inputmode="decimal" data-lf="rate" data-i="'+i+'" value="'+esc(l.rate)+'"></div>\
+    <div class="field"><label for="'+p+'tax">GST %</label><input id="'+p+'tax" type="number" min="0" step="any" inputmode="decimal" data-lf="tax" data-i="'+i+'" value="'+esc(l.tax)+'"></div>\
+    <div class="ln-amt"><span class="lbl">Amount</span><output id="'+p+'amt">'+money(amt)+'</output></div>\
+    <button class="icon-btn" type="button" data-act="del-line" data-id="'+i+'" aria-label="Remove line '+(i+1)+'">&times;</button></div>';
+  }).join('');
+}
+function renderLines(){var el=$('#lines');if(!el||!draft)return;el.innerHTML=linesHTML();updateTotals()}
+function draftCalc(){return calcTotals({lines:draft.lines,discount:draft.discount})}
+function updateTotals(){
+  var el=$('#totals');if(!el||!draft)return;
+  var c=draftCalc(),h='<div><span class="muted">Subtotal</span><span>'+money(c.sub)+'</span></div>';
+  if(c.disc>0)h+='<div><span class="muted">Discount</span><span>&minus;'+money(c.disc)+'</span></div>';
+  taxRows(c,draft.supply).forEach(function(r){h+='<div><span class="muted">'+r[0]+'</span><span>'+money(r[1])+'</span></div>'});
+  el.innerHTML=h+'<div class="grand"><span>Total</span><span>'+money(c.total)+'</span></div>';
+}
+function validateDraft(){
+  var d=draft;
+  if(!d.clientId)return 'Choose a customer.';
+  if(!String(d.number).trim())return 'Enter an invoice number.';
+  if(db.invoices.some(function(i){return i.id!==d.id&&i.number===d.number.trim()}))return 'Another invoice already uses the number '+d.number.trim()+'.';
+  if(!d.issue||!d.due)return 'Set both an issue date and a due date.';
+  if(d.due<d.issue)return 'The due date cannot be before the issue date.';
+  var good=d.lines.filter(function(l){return String(l.desc).trim()});
+  if(!good.length)return 'Add at least one line with a description.';
+  for(var i=0;i<good.length;i++){var l=good[i];
+    if(!(+l.qty>0))return 'Quantity must be more than zero on "'+l.desc+'".';
+    if(+l.rate<0||+l.tax<0)return 'Rate and tax cannot be negative on "'+l.desc+'".';}
+  if(+d.discount.value<0)return 'Discount cannot be negative.';
+  if(d.status!=='draft'){
+    var need={},old=d.id?db.invoices.filter(function(i){return i.id===d.id})[0]:null;
+    good.forEach(function(l){if(l.itemId)need[l.itemId]=(need[l.itemId]||0)+(+l.qty)});
+    for(var id in need){var it=itemOf(id);if(!tracked(it))continue;
+      var back=0;if(old&&old.stockApplied)old.lines.forEach(function(l){if(l.itemId===id)back+=(+l.qty||0)});
+      if(need[id]>(+it.stock)+back)return 'Not enough stock for "'+it.name+'": '+((+it.stock)+back)+' available, '+need[id]+' on this invoice. Save as Draft or change the quantity.';}
+  }
+  return '';
+}
+function saveInvoice(thenView){
+  if(!draft)return;
+  var err=validateDraft(),box=$('#f-error');
+  if(err){box.textContent=err;box.hidden=false;box.focus();return}
+  var d=draft,old=d.id?db.invoices.filter(function(i){return i.id===d.id})[0]:null;
+  var rec={id:d.id||'i'+uid(),number:d.number.trim(),clientId:d.clientId,issue:d.issue,due:d.due,status:d.status,supply:d.supply,
+    lines:d.lines.filter(function(l){return String(l.desc).trim()}).map(function(l){return {itemId:l.itemId||'',desc:String(l.desc).trim(),hsn:String(l.hsn||'').trim(),qty:+l.qty||0,rate:+l.rate||0,tax:+l.tax||0}}),
+    discount:{type:d.discount.type,value:+d.discount.value||0},notes:d.notes,terms:d.terms,
+    paidOn:d.status==='paid'?(d.paidOn||isoToday()):'',stockApplied:false,sample:false};
+  if(old&&old.stockApplied)applyStock(old,+1);
+  if(rec.status!=='draft'){applyStock(rec,-1);rec.stockApplied=true}
+  var isNew=!old,auto=d.number.trim()===nextNumber();
+  if(isNew){db.invoices.push(rec);if(auto)db.biz.nextNo=(+db.biz.nextNo||1)+1}
+  else db.invoices=db.invoices.map(function(i){return i.id===rec.id?rec:i});
+  save();toast('Invoice saved');
+  appState.editing=null;appState.viewing=thenView?rec.id:null;draft=null;render(true);
+}
+function invoiceDoc(id){
+  var inv=db.invoices.filter(function(i){return i.id===id})[0];
+  if(!inv){appState.viewing=null;return viewInvoices()}
+  var c=clientOf(inv.clientId)||{name:'Unknown customer'},b=db.biz,t=calcTotals(inv),st=statusOf(inv);
+  var nextAct=st==='draft'?'<button class="btn btn-primary" type="button" data-act="set-status" data-id="'+inv.id+'" data-st="sent">Mark as sent</button>':
+    st==='paid'?'<button class="btn btn-outline" type="button" data-act="set-status" data-id="'+inv.id+'" data-st="sent">Reopen as sent</button>':
+    '<button class="btn btn-primary" type="button" data-act="set-status" data-id="'+inv.id+'" data-st="paid">Mark as paid</button>';
+  var armed=appState.arm==='del-inv:'+inv.id;
+  var rows=inv.lines.map(function(l){return '<tr><td>'+esc(l.desc)+'</td><td>'+esc(l.hsn||'')+'</td><td class="r num">'+l.qty+'</td><td class="r num">'+money(l.rate)+'</td><td class="r num">'+(l.tax?l.tax+'%':'&ndash;')+'</td><td class="r num">'+money(l.qty*l.rate)+'</td></tr>'}).join('');
+  var trs=taxRows(t,inv.supply).map(function(r){return '<div><span>'+r[0]+'</span><span>'+money(r[1])+'</span></div>'}).join('');
+  var bank=[b.bankName&&'Bank: '+b.bankName,b.accountNo&&'A/C: '+b.accountNo,b.ifsc&&'IFSC: '+b.ifsc,b.upi&&'UPI: '+b.upi].filter(Boolean).join('\n');
+  return '<div class="doc-wrap"><div class="app-title"><h1>'+esc(inv.number)+'</h1>'+pill(st)+'</div>\
+  <div class="actions" style="margin-bottom:16px"><button class="btn btn-outline" type="button" data-act="close-inv">Back to list</button>'+nextAct+'<button class="btn btn-outline" type="button" data-act="print">Print / Save PDF</button><button class="btn btn-wa" type="button" data-act="wa" data-id="'+inv.id+'">WhatsApp</button><button class="btn btn-outline" type="button" data-act="copy-inv" data-id="'+inv.id+'">Copy as text</button><button class="btn btn-outline" type="button" data-act="edit-inv" data-id="'+inv.id+'">Edit</button><button class="btn btn-outline" type="button" data-act="dup-inv" data-id="'+inv.id+'">Duplicate</button><button class="btn btn-danger'+(armed?' armed':'')+'" type="button" data-act="del-inv" data-id="'+inv.id+'">'+(armed?'Confirm delete':'Delete')+'</button></div>\
+  <div class="doc-scroll"><div class="paper"><div class="p-top"><div><div class="p-title">'+esc(b.name)+'</div><div class="p-sub pre">'+esc(b.address)+(b.gstin?'\nGSTIN: '+esc(b.gstin):'')+(b.state?'\nState: '+esc(b.state):'')+(b.email?'\n'+esc(b.email):'')+(b.phone?'\n'+esc(b.phone):'')+'</div></div>\
+  <div class="p-meta"><div class="p-title" style="font-size:1.15rem">TAX INVOICE</div><div class="mono">'+esc(inv.number)+'</div><div>Issued <b>'+fmtDate(inv.issue)+'</b></div><div>Due <b>'+fmtDate(inv.due)+'</b></div></div></div>\
+  '+(st==='paid'?'<div class="stamp">Paid</div>':'')+'\
+  <div class="doc-block"><div><h5>Bill to</h5><b>'+esc(c.name)+'</b><div class="pre">'+esc(c.address||'')+(c.gstin?'\nGSTIN: '+esc(c.gstin):'')+(c.state?'\nState: '+esc(c.state):'')+'</div></div><div><h5>Status</h5><b>'+STATUS_LABEL[st]+'</b>'+(inv.status==='paid'&&inv.paidOn?'<div>Paid on '+fmtDate(inv.paidOn)+'</div>':'')+'<div>'+(inv.supply==='inter'?'Inter-state supply (IGST)':'Intra-state supply (CGST + SGST)')+'</div></div></div>\
+  <table><thead><tr><th>Description</th><th>HSN</th><th class="r">Qty</th><th class="r">Rate</th><th class="r">GST</th><th class="r">Amount</th></tr></thead><tbody>'+rows+'</tbody></table>\
+  <div class="tot num"><div><span>Subtotal</span><span>'+money(t.sub)+'</span></div>'+(t.disc>0?'<div><span>Discount'+(inv.discount.type==='pct'?' '+inv.discount.value+'%':'')+'</span><span>&minus;'+money(t.disc)+'</span></div>':'')+trs+'<div class="grand"><span>Total</span><span>'+money(t.total)+'</span></div></div>\
+  '+(inv.notes?'<div class="doc-note"><b>Notes</b>\n'+esc(inv.notes)+'</div>':'')+(bank?'<div class="doc-note"><b>Payment details</b>\n'+esc(bank)+'</div>':'')+(inv.terms?'<div class="doc-note"><b>Terms</b>\n'+esc(inv.terms)+'</div>':'')+'\
+  <div class="sign">Authorised signatory<b>'+esc(b.name)+'</b></div>'+(inv.sample?'<span class="sample-tag">Sample invoice</span>':'')+'</div></div></div>';
+}
+function invoiceText(inv){
+  var c=clientOf(inv.clientId)||{name:'Customer'},b=db.biz,t=calcTotals(inv);
+  var L=['TAX INVOICE '+inv.number,'From: '+b.name+(b.gstin?' (GSTIN '+b.gstin+')':''),'To: '+c.name+(c.gstin?' (GSTIN '+c.gstin+')':''),'Issued: '+fmtDate(inv.issue)+'   Due: '+fmtDate(inv.due),''];
+  inv.lines.forEach(function(l,i){L.push((i+1)+'. '+l.desc+' - '+l.qty+' x '+money(l.rate)+(l.tax?' (GST '+l.tax+'%)':'')+' = '+money(l.qty*l.rate))});
+  L.push('','Subtotal: '+money(t.sub));
+  if(t.disc>0)L.push('Discount: -'+money(t.disc));
+  taxRows(t,inv.supply).forEach(function(r){L.push(r[0]+': '+money(r[1]))});
+  L.push('Total due: '+money(t.total));
+  var bank=[b.bankName&&'Bank: '+b.bankName,b.accountNo&&'A/C: '+b.accountNo,b.ifsc&&'IFSC: '+b.ifsc,b.upi&&'UPI: '+b.upi].filter(Boolean);
+  if(bank.length){L.push('','Pay to:');bank.forEach(function(x){L.push(x)})}
+  if(inv.notes)L.push('','Notes: '+inv.notes);
+  if(inv.terms)L.push('',inv.terms);
+  return L.join('\n');
+}
+
+/* ---------- customers (with ledger) ---------- */
+function viewClients(){
+  var ec=appState.editClient,form='';
+  if(ec){
+    var c=ec==='new'?{name:'',gstin:'',state:'',phone:'',email:'',address:''}:clientOf(ec)||{};
+    form='<form class="panel" data-form="client" data-id="'+(ec==='new'?'':ec)+'" novalidate><h2>'+(ec==='new'?'New customer':'Edit customer')+'</h2><div id="cl-err" class="err" role="alert" hidden></div>\
+    <div class="form-grid two">'+fld('cl-name','Name',c.name)+fld('cl-gstin','GSTIN (optional)',c.gstin,{attr:'style="text-transform:uppercase"'})+fld('cl-state','State',c.state,{hint:'Used to choose CGST + SGST or IGST'})+fld('cl-phone','Phone / WhatsApp',c.phone,{type:'tel',hint:'10-digit number; used for the WhatsApp button'})+fld('cl-email','Email',c.email,{type:'email'})+'<div style="grid-column:1/-1">'+ta('cl-address','Address',c.address,2)+'</div></div>\
+    <div class="actions" style="margin-top:14px"><button class="btn btn-primary" type="submit">Save customer</button><button class="btn btn-outline" type="button" data-act="cancel-client">Cancel</button></div></form>';
+  }
+  var rows=db.clients.map(function(c){
+    var invs=db.invoices.filter(function(i){return i.clientId===c.id&&i.status!=='draft'}),billed=0,paid=0;
+    invs.forEach(function(i){var t=calcTotals(i).total;billed+=t;if(i.status==='paid')paid+=t});
+    var armed=appState.arm==='del-cl:'+c.id;
+    return '<div class="row cl-row static"><span class="a-client">'+esc(c.name)+(c.sample?' <span class="pill st-draft">Sample</span>':'')+'<br><span class="muted" style="font-weight:500;font-size:.82rem">'+esc([c.gstin,c.state].filter(Boolean).join(' - ')||'No GSTIN')+'</span></span><span class="a-dates pre">'+esc([c.phone,c.email].filter(Boolean).join('\n')||'No contact details')+'</span>\
+    <span class="a-total">Due '+money(billed-paid)+'<br><span class="muted" style="font-weight:500;font-size:.8rem">Billed '+money(billed)+' &middot; Paid '+money(paid)+'</span></span>\
+    <span class="a-act"><button class="btn btn-outline btn-sm" type="button" data-act="edit-client" data-id="'+c.id+'">Edit</button><button class="btn btn-danger btn-sm'+(armed?' armed':'')+'" type="button" data-act="del-client" data-id="'+c.id+'">'+(armed?'Confirm':'Delete')+'</button></span></div>';
+  }).join('');
+  return '<div class="app-title"><h1>Customers</h1><button class="btn btn-primary" type="button" data-act="new-client">Add a customer</button></div>'+form+(db.clients.length?'<div class="rows">'+rows+'</div>':'<div class="empty"><h3>No customers yet</h3><p>Add the people and businesses you bill.</p></div>');
+}
+
+/* ---------- inventory ---------- */
+function viewItems(){
+  var ei=appState.editItem,form='';
+  if(ei){
+    var it=ei==='new'?{name:'',sku:'',hsn:'',rate:'',tax:db.biz.defaultTax,stock:'',reorder:''}:itemOf(ei)||{};
+    form='<form class="panel" data-form="item" data-id="'+(ei==='new'?'':ei)+'" novalidate><h2>'+(ei==='new'?'New item':'Edit item')+'</h2><div id="it-err" class="err" role="alert" hidden></div>\
+    <div class="form-grid three">'+fld('it-name','Name',it.name)+fld('it-sku','SKU (optional)',it.sku)+fld('it-hsn','HSN / SAC',it.hsn)+fld('it-rate','Selling rate',it.rate,{type:'number',attr:'min="0" step="any" inputmode="decimal"'})+fld('it-tax','GST %',it.tax,{type:'number',attr:'min="0" step="any" inputmode="decimal"'})+fld('it-stock','Stock on hand',it.stock,{type:'number',attr:'step="any" inputmode="decimal"',hint:'Leave blank for services (not tracked)'})+fld('it-reorder','Low-stock alert at',it.reorder,{type:'number',attr:'min="0" step="any" inputmode="decimal"'})+'</div>\
+    <div class="actions" style="margin-top:14px"><button class="btn btn-primary" type="submit">Save item</button><button class="btn btn-outline" type="button" data-act="cancel-item">Cancel</button></div></form>';
+  }
+  var rows=db.items.map(function(it){
+    var armed=appState.arm==='del-it:'+it.id;
+    var stk=tracked(it)?'<span class="pill '+(isLow(it)?'st-low':'st-draft')+'">'+it.stock+' in stock</span>':'<span class="muted">Not tracked</span>';
+    return '<div class="row cl-row static"><span class="a-client">'+esc(it.name)+(it.sample?' <span class="pill st-draft">Sample</span>':'')+'<br><span class="muted" style="font-weight:500;font-size:.82rem">'+esc([it.sku,it.hsn&&'HSN '+it.hsn].filter(Boolean).join(' - '))+'</span></span><span class="a-dates">'+stk+' &middot; GST '+(it.tax||0)+'%</span><span class="a-total">'+money(it.rate)+'</span>\
+    <span class="a-act"><button class="btn btn-outline btn-sm" type="button" data-act="edit-item" data-id="'+it.id+'">Edit</button><button class="btn btn-danger btn-sm'+(armed?' armed':'')+'" type="button" data-act="del-item" data-id="'+it.id+'">'+(armed?'Confirm':'Delete')+'</button></span></div>';
+  }).join('');
+  return '<div class="app-title"><h1>Inventory</h1><button class="btn btn-primary" type="button" data-act="new-item">Add an item</button></div>'+form+(db.items.length?'<div class="rows">'+rows+'</div>':'<div class="empty"><h3>No saved items</h3><p>Save what you sell to add it to invoices in one tap and track stock.</p></div>');
+}
+
+/* ---------- business + backup ---------- */
+function viewBusiness(){
+  var b=db.biz;
+  return '<div class="app-title"><h1>Business</h1></div><form class="panel" data-form="biz" novalidate><h2>Your details</h2><div id="b-err" class="err" role="alert" hidden></div>\
+  <div class="form-grid two">'+fld('b-name','Business name',b.name)+fld('b-gstin','GSTIN',b.gstin,{attr:'style="text-transform:uppercase"'})+fld('b-state','State',b.state,{hint:'Decides CGST + SGST or IGST'})+fld('b-phone','Phone',b.phone,{type:'tel'})+fld('b-email','Email',b.email,{type:'email'})+'<div style="grid-column:1/-1">'+ta('b-address','Address',b.address,2)+'</div></div>\
+  <h2 style="margin-top:24px">Payment details</h2><div class="form-grid three">'+fld('b-bank','Bank name',b.bankName)+fld('b-acc','Account number',b.accountNo)+fld('b-ifsc','IFSC',b.ifsc,{attr:'style="text-transform:uppercase"'})+fld('b-upi','UPI ID',b.upi)+'</div>\
+  <h2 style="margin-top:24px">Invoice settings</h2><div class="form-grid three">'+fld('b-prefix','Invoice prefix',b.prefix)+fld('b-next','Next invoice number',b.nextNo,{type:'number',attr:'min="1" step="1"'})+fld('b-deftax','Default GST %',b.defaultTax,{type:'number',attr:'min="0" step="any"'})+fld('b-due','Default days until due',b.defaultDue,{type:'number',attr:'min="0" step="1"'})+'</div>\
+  <div style="margin-top:14px">'+ta('b-terms','Default terms',b.terms,2)+'</div><div class="actions" style="margin-top:16px"><button class="btn btn-primary" type="submit">Save business details</button></div></form>';
+}
+function viewData(){
+  var armed=appState.arm==='reset';
+  return '<div class="app-title"><h1>Backup</h1></div>\
+  <div class="panel"><h2>Save your data</h2><p class="muted" style="margin-bottom:12px">Your data lives in this browser only. Download or copy it and keep it somewhere you control.</p><div class="field"><label for="d-out">Your data</label><textarea id="d-out" class="code" readonly rows="5">'+esc(JSON.stringify(db))+'</textarea></div>\
+  <div class="actions" style="margin-top:12px"><button class="btn btn-primary" type="button" data-act="dl-backup">Download backup file</button><button class="btn btn-outline" type="button" data-act="copy-el" data-id="d-out">Copy backup</button><button class="btn btn-outline" type="button" data-act="csv">Export invoices CSV</button></div></div>\
+  <form class="panel" data-form="import" novalidate><h2>Restore from a backup</h2><div id="d-err" class="err" role="alert" hidden></div><p class="muted" style="margin-bottom:12px">Restoring replaces everything currently in the app.</p>\
+  <div class="field" style="margin-bottom:12px"><label for="d-file">Choose a backup file</label><input id="d-file" type="file" accept=".json,application/json,text/plain"></div>\
+  <div class="field"><label for="d-in">Or paste your backup</label><textarea id="d-in" class="code" rows="4"></textarea></div><div class="actions" style="margin-top:12px"><button class="btn btn-outline" type="submit">Restore</button></div></form>\
+  <div class="panel"><h2>Start over</h2><p class="muted" style="margin-bottom:12px">Remove the sample data, or erase everything.</p><div class="actions">'+(hasSample()?'<button class="btn btn-outline" type="button" data-act="clear-sample">Clear sample data</button>':'')+'<button class="btn btn-danger'+(armed?' armed':'')+'" type="button" data-act="reset-all">'+(armed?'Confirm: erase everything':'Erase everything')+'</button></div></div>';
+}
+
+/* ---------- actions ---------- */
+function arm(key){if(appState.arm===key)return true;appState.arm=key;render();return false}
+function byId(list,id){return list.filter(function(x){return x.id===id})[0]}
+var act={
+  'dl-pc':function(id,el){
+    var btn=el&&el.tagName==='BUTTON'?el:$('button[data-act="dl-pc"]');
+    if(btn)btn.textContent='Coming soon';
+    toast('Coming soon');
+  },
+  'dl-mobile':function(id,el){var h=$('#dl-help'),o=h.classList.toggle('open');el.setAttribute('aria-expanded',String(o))},
+  'menu':function(id,el){var open=$('#nav').classList.toggle('open');el.setAttribute('aria-expanded',String(open))},
+  'new-invoice':function(){draft=newDraft();openApp('app-invoices',{editing:'new'})},
+  'view-inv':function(id){appState.viewing=id;appState.arm=null;render(true)},
+  'close-inv':function(){appState.viewing=null;appState.arm=null;render(true)},
+  'edit-inv':function(id){var i=byId(db.invoices,id);if(!i)return;draft=JSON.parse(JSON.stringify(i));draft.discount=draft.discount||{type:'pct',value:''};if(!draft.discount.value)draft.discount.value='';draft.supply=draft.supply||'intra';appState.editing=id;appState.viewing=null;render(true)},
+  'cancel-edit':function(){var back=draft&&draft.id;appState.editing=null;appState.viewing=back||null;draft=null;render(true)},
+  'add-line':function(){if(!draft)return;draft.lines.push(blankLine());renderLines();var f=document.getElementById('ln-'+(draft.lines.length-1)+'-desc');if(f)f.focus()},
+  'del-line':function(id){if(!draft)return;if(draft.lines.length===1)draft.lines=[blankLine()];else draft.lines.splice(+id,1);renderLines()},
+  'save-view':function(){saveInvoice(true)},
+  'filter':function(id){appState.filter=id;render()},
+  'set-status':function(id,el){var i=byId(db.invoices,id);if(!i)return;var st=el.dataset.st;
+    if(st!=='draft'&&!i.stockApplied){applyStock(i,-1);i.stockApplied=true}
+    i.status=st;i.paidOn=st==='paid'?isoToday():'';save();toast(st==='paid'?'Marked as paid':'Marked as sent');render()},
+  'dup-inv':function(id){var i=byId(db.invoices,id);if(!i)return;var t=isoToday(),c=JSON.parse(JSON.stringify(i));
+    c.id='i'+uid();c.number=nextNumber();db.biz.nextNo=(+db.biz.nextNo||1)+1;c.issue=t;c.due=addDays(t,+db.biz.defaultDue||0);c.status='draft';c.paidOn='';c.stockApplied=false;c.sample=false;
+    db.invoices.push(c);save();toast('Duplicated as '+c.number);appState.viewing=c.id;appState.arm=null;render(true)},
+  'copy-inv':function(id){var i=byId(db.invoices,id);if(i)copyText(invoiceText(i))},
+  'print':function(){window.print()},
+  'wa':function(id){var i=byId(db.invoices,id);if(!i)return;var c=clientOf(i.clientId)||{},ph=String(c.phone||'').replace(/\D/g,'');
+    if(ph.length===10)ph='91'+ph;
+    window.open('https://wa.me/'+ph+'?text='+encodeURIComponent(invoiceText(i)),'_blank','noopener')},
+  'del-inv':function(id){if(!arm('del-inv:'+id))return;var i=byId(db.invoices,id);if(i&&i.stockApplied)applyStock(i,+1);
+    db.invoices=db.invoices.filter(function(x){return x.id!==id});save();toast('Invoice deleted');appState.viewing=null;appState.arm=null;render(true)},
+  'csv':function(){
+    var q=function(s){return '"'+String(s==null?'':s).replace(/"/g,'""')+'"'};
+    var rows=[['Number','Customer','GSTIN','Issued','Due','Status','Subtotal','Discount','Tax','Total']];
+    db.invoices.forEach(function(i){var c=clientOf(i.clientId)||{},t=calcTotals(i);rows.push([i.number,c.name||'',c.gstin||'',i.issue,i.due,statusOf(i),t.sub,t.disc,t.tax,t.total])});
+    download('invoices-'+isoToday()+'.csv',rows.map(function(r){return r.map(q).join(',')}).join('\n'),'text/csv')},
+  'goto-client':function(){openApp('app-customers',{editClient:'new'})},
+  'new-client':function(){appState.editClient='new';appState.arm=null;render()},
+  'edit-client':function(id){appState.editClient=id;appState.arm=null;render()},
+  'cancel-client':function(){appState.editClient=null;render()},
+  'del-client':function(id){var n=db.invoices.filter(function(i){return i.clientId===id}).length;
+    if(n){toast('This customer has '+n+' invoice'+(n===1?'':'s')+'. Delete those first.');return}
+    if(!arm('del-cl:'+id))return;db.clients=db.clients.filter(function(c){return c.id!==id});save();toast('Customer deleted');appState.arm=null;render()},
+  'new-item':function(){appState.editItem='new';appState.arm=null;render()},
+  'edit-item':function(id){appState.editItem=id;appState.arm=null;render()},
+  'cancel-item':function(){appState.editItem=null;render()},
+  'del-item':function(id){if(!arm('del-it:'+id))return;db.items=db.items.filter(function(c){return c.id!==id});save();toast('Item deleted');appState.arm=null;render()},
+  'copy-el':function(id){var e=document.getElementById(id);if(e)copyText(e.value||e.textContent)},
+  'dl-backup':function(){download('sharmaerp-backup-'+isoToday()+'.json',JSON.stringify(db),'application/json')},
+  'clear-sample':function(){
+    db.invoices=db.invoices.filter(function(i){return !i.sample});
+    db.clients=db.clients.filter(function(c){return !c.sample||db.invoices.some(function(i){return i.clientId===c.id})});
+    db.items=db.items.filter(function(i){return !i.sample});
+    if(!db.invoices.length)db.biz.nextNo=1;
+    save();toast('Sample data cleared');appState.viewing=null;render(true)},
+  'reset-all':function(){if(!arm('reset'))return;db={biz:defaultBiz(),clients:[],items:[],invoices:[]};save();toast('Everything erased');appState.arm=null;render(true)}
+};
+document.addEventListener('click',function(e){
+  var el=e.target.closest('[data-act]');if(!el)return;var a=act[el.dataset.act];if(!a)return;
+  if(el.tagName==='A')e.preventDefault();a(el.dataset.id,el,e);
+});
+document.addEventListener('input',function(e){
+  var t=e.target;
+  if(t.id==='inv-q'){appState.q=t.value;var l=$('#inv-list');if(l)l.innerHTML=listRows();return}
+  if(!draft||!appState.editing)return;
+  if(t.dataset.lf!==undefined){
+    var i=+t.dataset.i;draft.lines[i][t.dataset.lf]=t.value;
+    var o=document.getElementById('ln-'+i+'-amt');if(o)o.textContent=money((+draft.lines[i].qty||0)*(+draft.lines[i].rate||0));
+    updateTotals();return;
+  }
+  var f=t.dataset.f;if(!f)return;
+  if(f==='dtype'){draft.discount.type=t.value;updateTotals()}
+  else if(f==='dval'){draft.discount.value=t.value;updateTotals()}
+  else if(f==='clientId'){draft.clientId=t.value;draft.supply=supplyFor(t.value);var s=document.getElementById('f-supply');if(s)s.value=draft.supply;updateTotals()}
+  else if(f==='supply'){draft.supply=t.value;updateTotals()}
+  else draft[f]=t.value;
+});
+document.addEventListener('change',function(e){
+  var t=e.target;
+  if(t.id==='f-additem'&&draft){
+    var it=itemOf(t.value);
+    if(it){
+      var empty=draft.lines.length===1&&!String(draft.lines[0].desc).trim()&&!draft.lines[0].rate;
+      var ln={itemId:it.id,desc:it.name,hsn:it.hsn||'',qty:1,rate:it.rate,tax:it.tax};
+      if(empty)draft.lines=[ln];else draft.lines.push(ln);renderLines();
+    }
+    t.value='';
+  }
+  if(t.id==='d-file'&&t.files&&t.files[0]){
+    var fr=new FileReader();fr.onload=function(){var ta=document.getElementById('d-in');if(ta)ta.value=fr.result};fr.readAsText(t.files[0]);
+  }
+});
+function showErr(id,msg){var b=document.getElementById(id);if(b){b.textContent=msg;b.hidden=false}}
+var EMAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+var forms={
+  invoice:function(){saveInvoice(false)},
+  contact:function(){
+    var n=v('c-name'),m=v('c-email'),msg=v('c-msg'),topic=document.getElementById('c-topic').value;
+    if(!n||!EMAIL_RE.test(m)||!msg){showErr('c-err','Enter your name, a valid email address and a message.');return}
+    appState.cv={n:n,m:m,t:topic,g:msg};
+    var subject=topic+' from '+n,body=msg+'\n\nReply to: '+m+'\n'+n;
+    var out={sent:false,text:'To: '+CONTACT_EMAIL+'\nSubject: '+subject+'\n\n'+body,mailto:'mailto:'+CONTACT_EMAIL+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body)};
+    if(typeof fetch==='function'){
+      api('/api/contact',{method:'POST',body:JSON.stringify({name:n,email:m,topic:topic,message:msg})}).then(function(){
+        out.sent=true;appState.contactOut=out;toast('Message sent');render();
+        var o=document.getElementById('c-out');if(o)o.scrollIntoView({block:'center'});
+      }).catch(function(){
+        appState.contactOut=out;render();
+        var o=document.getElementById('c-out');if(o)o.scrollIntoView({block:'center'});
+      });
+    }else{
+      appState.contactOut=out;render();var o=document.getElementById('c-out');if(o)o.scrollIntoView({block:'center'});
+    }
+  },
+  client:function(f){
+    var name=v('cl-name'),email=v('cl-email'),g=v('cl-gstin').toUpperCase();
+    if(!name){showErr('cl-err','Enter the customer\'s name.');return}
+    if(badGstin(g)){showErr('cl-err','That GSTIN does not look right. It has 15 characters, for example 27AABCS1429B1Z2.');return}
+    if(email&&!EMAIL_RE.test(email)){showErr('cl-err','That email address does not look right.');return}
+    var rec={id:f.dataset.id||'c'+uid(),name:name,gstin:g,state:v('cl-state'),phone:v('cl-phone'),email:email,address:v('cl-address'),sample:false};
+    if(f.dataset.id)db.clients=db.clients.map(function(c){return c.id===rec.id?rec:c});else db.clients.push(rec);
+    save();toast('Customer saved');appState.editClient=null;render();
+  },
+  item:function(f){
+    var name=v('it-name'),rate=parseFloat(v('it-rate')),tax=parseFloat(v('it-tax')),sv=v('it-stock'),rv=v('it-reorder');
+    if(!name){showErr('it-err','Enter a name for the item.');return}
+    if(!(rate>=0)){showErr('it-err','Enter a rate of zero or more.');return}
+    var rec={id:f.dataset.id||'t'+uid(),name:name,sku:v('it-sku'),hsn:v('it-hsn'),rate:rate,tax:tax>=0?tax:0,stock:sv===''?'':parseFloat(sv),reorder:rv===''?'':parseFloat(rv),sample:false};
+    if(rec.stock!==''&&isNaN(rec.stock)){showErr('it-err','Stock must be a number, or blank for a service.');return}
+    if(f.dataset.id)db.items=db.items.map(function(c){return c.id===rec.id?rec:c});else db.items.push(rec);
+    save();toast('Item saved');appState.editItem=null;render();
+  },
+  biz:function(){
+    var name=v('b-name'),email=v('b-email'),g=v('b-gstin').toUpperCase();
+    if(!name){showErr('b-err','Enter your business name.');return}
+    if(badGstin(g)){showErr('b-err','That GSTIN does not look right. It has 15 characters.');return}
+    if(email&&!EMAIL_RE.test(email)){showErr('b-err','That email address does not look right.');return}
+    var next=parseInt(v('b-next'),10);if(!(next>=1)){showErr('b-err','The next invoice number must be 1 or more.');return}
+    db.biz=Object.assign(db.biz,{name:name,gstin:g,state:v('b-state'),email:email,phone:v('b-phone'),address:v('b-address'),bankName:v('b-bank'),accountNo:v('b-acc'),ifsc:v('b-ifsc').toUpperCase(),upi:v('b-upi'),prefix:v('b-prefix'),nextNo:next,defaultTax:parseFloat(v('b-deftax'))||0,defaultDue:parseInt(v('b-due'),10)||0,terms:document.getElementById('b-terms').value.trim()});
+    save();toast('Business details saved');render();
+  },
+  import:function(){
+    try{
+      var x=JSON.parse(v('d-in'));
+      if(!x||typeof x!=='object'||!Array.isArray(x.clients)||!Array.isArray(x.invoices)||!Array.isArray(x.items)||typeof x.biz!=='object')throw new Error('shape');
+      db=normalize(x);save();toast('Backup restored');appState=fresh();render(true);
+    }catch(err){showErr('d-err','That does not look like a SharmaERP backup. Choose the file you downloaded, or paste the full text.')}
+  }
+};
+document.addEventListener('submit',function(e){e.preventDefault();var f=e.target.dataset.form;if(f&&forms[f])forms[f](e.target)});
+
+render(false);
+initBackend();
+})();
+</script>
+</body>
+</html>
