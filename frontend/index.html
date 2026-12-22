@@ -249,7 +249,7 @@ textarea.code{font-family:var(--mono);font-size:.8rem;min-height:150px}
 (function(){
 'use strict';
 var CONTACT_EMAIL='sharmaerps@gmail.com'; /* change this to your real email */
-emailjs.init({ publicKey: "YOUR_PUBLIC_KEY" });
+emailjs.init({ publicKey: "Z-rRWkR9XbZ5XqbJr" });
 var KEY='sharmaerp.v2';
 var $=function(s,r){return (r||document).querySelector(s)};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
@@ -859,7 +859,7 @@ var forms={
     var out={sent:false,text:'To: '+CONTACT_EMAIL+'\nSubject: '+subject+'\n\n'+body,mailto:'mailto:'+CONTACT_EMAIL+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body)};
     var button=f.querySelector('button[type="submit"]'),status=document.getElementById('c-status');
     button.disabled=true;button.textContent='Sending...';
-    emailjs.send("service_dok38mj", "YOUR_TEMPLATE_ID", { name:n, mobile:m, topic:topic, message:msg, to_email:CONTACT_EMAIL }).then(function(){
+    emailjs.send("service_dok38mj", "template_15o75fb", { name:n, mobile:m, topic:topic, message:msg, to_email:CONTACT_EMAIL }).then(function(){
       out.sent=true;appState.contactOut=out;f.reset();
       document.getElementById('c-topic').value='Book a demo';
       status.textContent='Your message was sent successfully to '+CONTACT_EMAIL+'.';
