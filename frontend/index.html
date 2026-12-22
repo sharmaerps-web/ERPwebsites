@@ -244,10 +244,12 @@ textarea.code{font-family:var(--mono);font-size:.8rem;min-height:150px}
 </div></footer>
 <div id="toast" role="status" aria-live="polite"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <script>
 (function(){
 'use strict';
 var CONTACT_EMAIL='sharmaerps@gmail.com'; /* change this to your real email */
+emailjs.init({ publicKey: "YOUR_PUBLIC_KEY" });
 var KEY='sharmaerp.v2';
 var $=function(s,r){return (r||document).querySelector(s)};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
@@ -465,15 +467,15 @@ function pgAbout(){return '<section class="page-head"><div class="wrap"><p class
 <div class="cols3" style="margin-top:28px"><div><h3>Fast to first invoice</h3><p>No account and no tour. Open the app and start typing.</p></div><div><h3>Your data stays yours</h3><p>Everything lives in your browser. Nothing is sent to us.</p></div><div><h3>Clear numbers</h3><p>Totals, tax and status are shown plainly so you can trust what you send.</p></div></div>\
 <div class="cta-row" style="margin-top:30px">'+newBtn('btn-primary','Create an invoice')+'<a class="btn btn-outline" href="#contact">Get in touch</a></div></section>'}
 function pgContact(){
-  var out=appState.contactOut,cv=appState.cv||{n:'',m:'',t:'Question',g:''};
+  var out=appState.contactOut,cv=appState.cv||{n:'',m:'',t:'Book a demo',g:''};
   return '<section class="page-head"><div class="wrap"><p class="eyebrow">Contact</p><h1 style="margin-top:10px">Talk to us</h1><p>Questions, bug reports and feature requests are welcome.</p></div></section>\
-<section class="wrap page-body"><div class="cols2"><form data-form="contact" novalidate class="panel"><h2>Write a message</h2><div id="c-err" class="err" role="alert" hidden></div>\
+<section class="wrap page-body"><div class="cols2"><form data-form="contact" novalidate class="panel"><h2>Write a message</h2><div id="c-err" class="err" role="alert" hidden></div><div id="c-status" class="muted" role="status" aria-live="polite"></div>\
 <div class="form-grid two">'+fld('c-name','Your name',cv.n)+fld('c-email','Your mobile number',cv.m,{type:'tel',attr:'inputmode="numeric" pattern="[0-9]{10}" maxlength="10" autocomplete="tel"'})+'\
 <div class="field" style="grid-column:1/-1"><label for="c-topic">Topic</label><select id="c-topic">'+['Question','Book a demo','Bug report','Feature request','Something else'].map(function(x){return '<option'+(x===cv.t?' selected':'')+'>'+x+'</option>'}).join('')+'</select></div>\
 <div class="field" style="grid-column:1/-1"><label for="c-msg">Message</label><textarea id="c-msg" rows="5">'+esc(cv.g)+'</textarea></div></div>\
 <div class="actions" style="margin-top:14px"><button class="btn btn-primary" type="submit">Send a message</button></div></form>\
 <div><div class="panel"><h2>Email us</h2><p class="muted">Submit the form to send your message to SharmaERP, or open it in your mail app.</p><p class="mono" style="margin-top:10px;overflow-wrap:anywhere">'+esc(CONTACT_EMAIL)+'</p></div>'+
-(out?'<div class="panel"><h2>'+(out.sent?'Message sent!':'Your message is ready')+'</h2>'+(out.sent?'<p class="muted" style="margin-bottom:10px">Your message has been saved on the server.</p>':'')+'<div class="field"><label for="c-out">Message</label><textarea id="c-out" class="code" readonly rows="7">'+esc(out.text)+'</textarea></div><div class="actions" style="margin-top:12px"><a class="btn btn-primary btn-sm" href="'+esc(out.mailto)+'">Open in mail app</a><button class="btn btn-outline btn-sm" type="button" data-act="copy-el" data-id="c-out">Copy message</button></div></div>':'')+'</div></div></section>'}
+(out?'<div class="panel"><h2>'+(out.sent?'Message sent!':'Email could not be sent')+'</h2>'+(out.sent?'<p class="muted" style="margin-bottom:10px">Your message was sent to SharmaERP.</p>':'<p class="muted" style="margin-bottom:10px">You can still use either option below to send it.</p>')+'<div class="field"><label for="c-out">Message</label><textarea id="c-out" class="code" readonly rows="7">'+esc(out.text)+'</textarea></div><div class="actions" style="margin-top:12px"><a class="btn btn-primary btn-sm" href="'+esc(out.mailto)+'">Open in mail app</a><button class="btn btn-outline btn-sm" type="button" data-act="copy-el" data-id="c-out">Copy message</button></div></div>':'')+'</div></div></section>'}
 var legalPages = {"privacy":{"title":"Privacy Policy","sections":[{"title":"Information we handle","paragraphs":["The web workspace uses business details, customers, products and invoices that you enter. It stores a copy in browser local storage. When the SharmaERP backend is available, the workspace also reads and writes business records to the server database. This web workspace uses a shared server database, so do not enter confidential information on a public or shared deployment.","The contact form may send your name, email, topic and message to the server for support. If sending is unavailable, you can open the prepared message in your own mail application."]},{"title":"Storage and exports","paragraphs":["Browser records can remain until browser data is cleared. Server records and contact messages may remain in the deployment’s database until its operator removes them. Exports and backups you download are stored separately. Contact the deployment operator about server retention and deletion.","Use a private device and keep backups in a trusted location. Sharing a document or backup transfers its contents to the destination you choose."]},{"title":"Sharing and your choices","paragraphs":["We may process information when you choose to share or export documents, contact support, or use an online feature. Your device, email provider or other recipient may process information under its own terms. We may disclose information where required by law.","You can choose what business information to enter and who receives exported documents. If you enter customer or supplier information, make sure you have permission or another lawful basis to use it and provide any required notices."]},{"title":"Retention and deletion","paragraphs":["Keep records only as long as needed for your business and applicable legal obligations. Local records can remain until removed from the app or browser, or until device storage is cleared. Copies in backups and records sent to others may remain separately. Export important records before clearing storage.","For information held by SharmaERP online, contact us to request access, correction or deletion. We may need to verify your request and retain information where law requires it. Requests concerning records controlled by your business should also be handled by your business."]},{"title":"Your rights and grievances","paragraphs":["Where applicable law provides, you may request information about processing, correction, erasure or grievance resolution, and withdraw consent for processing based on consent. Withdrawal does not affect earlier lawful processing and may limit related online features. You may also exercise other rights available under applicable law.","For privacy requests, complaints or questions, email sharmaerps@gmail.com. Include enough information to identify the relevant workspace and describe your request. Avoid sending passwords, full bank details or unnecessary personal data."]},{"title":"Children and changes","paragraphs":["SharmaERP is intended for business use by adults or authorized representatives. Do not submit children’s personal information unless you have the authority and any consent required by law. We will publish changes to this policy here and provide additional notice or request consent where required."]}]},"terms":{"title":"Terms & Conditions","sections":[{"title":"Acceptance and eligibility","paragraphs":["By accessing or using SharmaERP, you agree to these terms. If you do not agree, discontinue use. If you use it for a business, you must be authorized to act for that business."]},{"title":"About SharmaERP","paragraphs":["SharmaERP provides business recordkeeping tools for invoicing, sales, purchases, parties, inventory, payments, reports and backup. Available features vary by platform and deployment. Features may change as the product is maintained."]},{"title":"Your responsibilities","paragraphs":["Provide accurate information and use the service lawfully. Only enter data you are authorized to process. Review invoices, GST rates, calculations, payment entries and documents before sharing or relying on them. Protect your device, workspace and exported files. Maintain independent backups of important records."]},{"title":"GST, tax and financial information","paragraphs":["SharmaERP is a recordkeeping tool and does not provide professional accounting, tax, legal or financial advice. You are responsible for verifying statutory requirements and complying with applicable GST and other laws. Reports do not guarantee acceptance by authorities. Filing is available only where explicitly supported."]},{"title":"Documents and backups","paragraphs":["You may generate, save or share documents using available features. Check recipients and contents before sharing. Backup and restore depend on file integrity and compatibility. Local records may be lost if storage is cleared or a device fails. Keep copies of important records."]},{"title":"Privacy and third parties","paragraphs":["The Privacy Policy explains how information is handled on each platform. Device sharing, email and other external services have their own terms and privacy practices. Review them before using those services."]},{"title":"Acceptable use and intellectual property","paragraphs":["Do not use SharmaERP for unlawful activity or interfere with other users or services. The SharmaERP name, branding and original materials belong to their respective owners. Obtain permission before reproducing protected materials except where law permits."]},{"title":"Availability and liability","paragraphs":["We may update, suspend or discontinue features. Availability and error-free operation are not guaranteed. To the extent permitted by law, we are not liable for losses arising from incorrect entries, device failure, lost backups or service interruptions. Nothing here excludes liability or rights that cannot legally be excluded."]},{"title":"Ending use and changes","paragraphs":["You may stop using SharmaERP at any time. Export records you need before clearing storage or uninstalling. Access to online services may be restricted for unlawful use or violations of these terms, subject to applicable law. Updated terms will be published here, with further notice where required."]},{"title":"Governing law and contact","paragraphs":["These terms are governed by the laws of India. Disputes are subject to competent courts in India, subject to applicable law.","SharmaERP developer / owner: Roushan Kumar Sharma. Email sharmaerps@gmail.com. Address: Opposite Sai Temple, HSR Layout, Bengaluru, Karnataka 560102, India."]}]}};
 function legalPage(key){
   var page=legalPages[key];
@@ -846,25 +848,28 @@ document.addEventListener('change',function(e){
   }
 });
 function showErr(id,msg){var b=document.getElementById(id);if(b){b.textContent=msg;b.hidden=false}}
+var EMAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 var forms={
   invoice:function(){saveInvoice(false)},
-  contact:function(){
+  contact:function(f){
     var n=v('c-name'),m=v('c-email'),msg=v('c-msg'),topic=document.getElementById('c-topic').value;
-    if(!n||!/^\d{10}$/.test(m)||!msg){showErr('c-err','Enter your name, a 10 digit mobile number and a message.');return}
+    if(!n||!m){showErr('c-err','Enter your name and mobile number.');return}
     appState.cv={n:n,m:m,t:topic,g:msg};
     var subject=topic+' from '+n,body=msg+'\n\nMobile: '+m+'\n'+n;
     var out={sent:false,text:'To: '+CONTACT_EMAIL+'\nSubject: '+subject+'\n\n'+body,mailto:'mailto:'+CONTACT_EMAIL+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body)};
-    if(typeof fetch==='function'){
-      api('/api/contact',{method:'POST',body:JSON.stringify({name:n,email:m,topic:topic,message:msg})}).then(function(){
-        out.sent=true;appState.contactOut=out;toast('Message sent');render();
-        var o=document.getElementById('c-out');if(o)o.scrollIntoView({block:'center'});
-      }).catch(function(){
-        appState.contactOut=out;render();
-        var o=document.getElementById('c-out');if(o)o.scrollIntoView({block:'center'});
-      });
-    }else{
-      appState.contactOut=out;render();var o=document.getElementById('c-out');if(o)o.scrollIntoView({block:'center'});
-    }
+    var button=f.querySelector('button[type="submit"]'),status=document.getElementById('c-status');
+    button.disabled=true;button.textContent='Sending...';
+    emailjs.send("service_dok38mj", "YOUR_TEMPLATE_ID", { name:n, mobile:m, topic:topic, message:msg, to_email:CONTACT_EMAIL }).then(function(){
+      out.sent=true;appState.contactOut=out;f.reset();
+      document.getElementById('c-topic').value='Book a demo';
+      status.textContent='Your message was sent successfully to '+CONTACT_EMAIL+'.';
+      toast('Message sent');
+    }).catch(function(){
+      appState.contactOut=out;showErr('c-err','We could not send your message. Please use Open in mail app or Copy message below.');
+      render();var o=document.getElementById('c-out');if(o)o.scrollIntoView({block:'center'});
+    }).finally(function(){
+      button.disabled=false;button.textContent='Send a message';
+    });
   },
   client:function(f){
     var name=v('cl-name'),email=v('cl-email'),g=v('cl-gstin').toUpperCase();
