@@ -238,8 +238,8 @@ textarea.code{font-family:var(--mono);font-size:.8rem;min-height:150px}
 </div></header>
 <main id="view"></main>
 <footer><div class="wrap">
-  <div><b>SharmaERP</b> &middot; Your invoices stay in your own browser.</div>
-  <div><a href="#privacy">Privacy</a><a href="#terms">Terms &amp; Conditions</a><a href="#contact">Contact</a></div>
+  <div><b>SharmaERP</b> &middot; Business records and invoicing</div>
+  <div><a href="#privacy">Privacy Policy</a><a href="#terms">Terms &amp; Conditions</a><a href="#contact">Contact</a></div>
   <div class="fine">&copy; 2026 SharmaERP</div>
 </div></footer>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -474,81 +474,13 @@ function pgContact(){
 <div class="actions" style="margin-top:14px"><button class="btn btn-primary" type="submit">Prepare message</button></div></form>\
 <div><div class="panel"><h2>Email us</h2><p class="muted">Submit the form to send your message to SharmaERP, or open it in your mail app.</p><p class="mono" style="margin-top:10px;overflow-wrap:anywhere">'+esc(CONTACT_EMAIL)+'</p></div>'+
 (out?'<div class="panel"><h2>'+(out.sent?'Message sent!':'Your message is ready')+'</h2>'+(out.sent?'<p class="muted" style="margin-bottom:10px">Your message has been saved on the server.</p>':'')+'<div class="field"><label for="c-out">Message</label><textarea id="c-out" class="code" readonly rows="7">'+esc(out.text)+'</textarea></div><div class="actions" style="margin-top:12px"><a class="btn btn-primary btn-sm" href="'+esc(out.mailto)+'">Open in mail app</a><button class="btn btn-outline btn-sm" type="button" data-act="copy-el" data-id="c-out">Copy message</button></div></div>':'')+'</div></div></section>'}
-function pgPrivacy(){return '<section class="page-head"><div class="wrap"><p class="eyebrow">Legal</p><h1 style="margin-top:10px">Privacy</h1><p>Last updated 1 November 2026</p></div></section>\
-<section class="wrap page-body"><div class="prose"><h2>What SharmaERP stores</h2><p>The invoices, customers, items and business details you enter are saved in your browser\'s local storage on your device. They are not sent to any server, because this app has no accounts and no database.</p>\
-<h2>What that means for you</h2><ul><li>Clearing browser data or using a private window can remove your data.</li><li>Your data is not available on other devices or browsers.</li><li>Anyone with access to your browser profile can see it.</li></ul><p>Use the Backup tab to keep a copy somewhere safe.</p>\
-<h2>Third parties</h2><p>This page loads no analytics, ads or external fonts.</p><h2>Questions</h2><p>Write to '+esc(CONTACT_EMAIL)+'.</p></div></section>'}
-function pgTerms(){return '<section class="page-head"><div class="wrap"><p class="eyebrow">Legal</p><h1 style="margin-top:10px">TERMS AND CONDITIONS</h1><p>SharmaERP &ndash; Business Management &amp; Accounting Application</p><p><b>Effective Date:</b> 04 December 2026<br><b>Application Name:</b> SharmaERP<br><b>Platform:</b> Android Mobile Application</p></div></section>\
-<section class="wrap page-body"><div class="prose">\
-<h2>1. Acceptance of Terms</h2>\
-<p>By downloading, installing, accessing, or using SharmaERP ("Application"), you agree to these Terms and Conditions.</p>\
-<p>If you do not agree with any of these terms, please discontinue using the Application.</p>\
-<h2>2. About SharmaERP</h2>\
-<p>SharmaERP is a business management and accounting application designed to help businesses manage their daily operations.</p>\
-<p>The Application may provide the following features:</p>\
-<ul><li>GST Invoice and Billing Generation.</li><li>Purchase and Sales Management.</li><li>Inventory and Stock Management.</li><li>Customer and Supplier (Party) Management.</li><li>Party Ledger and Account Management.</li><li>GST Reports and Tax Calculations.</li><li>Business Financial Reports.</li><li>Invoice PDF Generation and Sharing.</li><li>Backup and Restore functionality.</li></ul>\
-<p>Features may change, improve, or be updated from time to time.</p>\
-<h2>3. Data Storage and AsyncStorage</h2>\
-<p>SharmaERP uses React Native AsyncStorage for storing certain application data locally on the user\'s device.</p>\
-<p>You acknowledge and agree that:</p>\
-<ul><li>Certain business information may be stored locally on your Android device.</li><li>Your data may remain available offline without an active internet connection.</li><li>Local data storage is dependent on your device and application installation.</li><li>Clearing application data, uninstalling the Application, resetting your device, or experiencing device failure may result in permanent data loss.</li><li>AsyncStorage is not an encrypted database by default.</li><li>Users are responsible for regularly creating and maintaining backups of important business information.</li></ul>\
-<p>SharmaERP does not guarantee recovery of locally stored data if it is lost, deleted, corrupted, or inaccessible.</p>\
-<h2>4. User Responsibilities</h2>\
-<p>Users are responsible for:</p>\
-<ul><li>Providing accurate business information.</li><li>Entering correct customer and supplier details.</li><li>Maintaining accurate sales and purchase records.</li><li>Verifying invoice amounts, GST rates, and tax calculations.</li><li>Maintaining appropriate backups of business data.</li><li>Protecting their mobile devices and application access.</li><li>Ensuring that the Application is used for lawful business activities.</li></ul>\
-<p>Users must not misuse, reverse engineer, modify, or attempt unauthorized access to the Application.</p>\
-<h2>5. GST, Tax and Financial Information</h2>\
-<p>SharmaERP provides tools for generating invoices, calculating taxes, and preparing business reports.</p>\
-<p>However:</p>\
-<ul><li>The Application is a business management tool and does not replace professional accounting or tax advice.</li><li>Users must independently verify GST rates, tax calculations, invoice details, and statutory requirements.</li><li>Users are responsible for ensuring compliance with applicable Indian GST laws and regulations.</li><li>SharmaERP does not guarantee that every generated report or calculation will be accepted by tax authorities.</li><li>The Application does not independently guarantee GST return filing or submission unless such functionality is explicitly provided.</li></ul>\
-<h2>6. Invoice and PDF Generation</h2>\
-<p>Users can generate, download, save, or share invoices and other business documents through available application features.</p>\
-<p>Users are responsible for checking the accuracy of generated documents before sharing them with customers, suppliers, or authorities.</p>\
-<p>SharmaERP is not responsible for losses arising from incorrect information entered by users.</p>\
-<h2>7. Backup and Restore</h2>\
-<p>The Application may provide backup and restore functionality.</p>\
-<p>Users are responsible for:</p>\
-<ul><li>Creating regular backups.</li><li>Keeping backup files in a safe location.</li><li>Avoiding unauthorized access to backup files.</li><li>Restoring backups carefully.</li><li>Maintaining copies of important business records.</li></ul>\
-<p>SharmaERP cannot guarantee successful recovery in every situation, especially where backup files are damaged, incomplete, incompatible, or deleted.</p>\
-<h2>8. Data Privacy and Security</h2>\
-<p>SharmaERP respects users\' privacy.</p>\
-<p>Business and personal information may be stored locally using Android application storage and may also be processed by other services if corresponding online features are implemented.</p>\
-<p>Users should understand that local AsyncStorage is not encryption by itself.</p>\
-<p>We recommend that users protect their devices with appropriate screen locks and security measures.</p>\
-<p>For additional information about information collection, storage, processing, and sharing, please refer to the <a href="#privacy">SharmaERP Privacy Policy</a>.</p>\
-<h2>9. Application Availability and Updates</h2>\
-<p>We may periodically release updates to improve performance, security, functionality, and user experience.</p>\
-<p>We reserve the right to:</p>\
-<ul><li>Add new features.</li><li>Modify existing functionality.</li><li>Fix bugs and technical issues.</li><li>Discontinue certain features.</li><li>Release updates and improvements.</li></ul>\
-<p>We do not guarantee uninterrupted or error-free operation of the Application.</p>\
-<h2>10. Intellectual Property</h2>\
-<p>All rights relating to the SharmaERP name, branding, logos, application design, source code, interface, and original application materials belong to their respective owner.</p>\
-<p>Users may not copy, distribute, sell, modify, or reproduce any protected part of the Application without prior written permission.</p>\
-<h2>11. Limitation of Liability</h2>\
-<p>To the maximum extent permitted by applicable law, SharmaERP and its owner shall not be liable for:</p>\
-<ul><li>Loss of locally stored business data.</li><li>Incorrect information entered by users.</li><li>Errors in generated invoices or reports.</li><li>Business losses resulting from misuse of the Application.</li><li>Device failure or operating system issues.</li><li>Data loss resulting from uninstalling or resetting the device.</li><li>Interruptions caused by third-party services or network failures.</li></ul>\
-<p>Nothing in these Terms excludes liability that cannot legally be excluded under applicable law.</p>\
-<h2>12. Third-Party Services</h2>\
-<p>Certain features may depend on third-party services, including Android services, PDF generation tools, file-sharing applications, cloud services, or payment providers.</p>\
-<p>SharmaERP is not responsible for the independent policies, availability, or practices of third-party services.</p>\
-<h2>13. Termination of Use</h2>\
-<p>Users may stop using SharmaERP at any time by uninstalling the Application.</p>\
-<p>We reserve the right to restrict access or discontinue services where there is misuse, unlawful activity, or a violation of these Terms, subject to applicable law.</p>\
-<p>Users should export and back up their important business information before uninstalling the Application.</p>\
-<h2>14. Changes to These Terms</h2>\
-<p>We may update these Terms and Conditions periodically.</p>\
-<p>Updated terms will be made available through the Application or other appropriate communication channels.</p>\
-<p>Continued use of the Application after changes take effect constitutes acceptance of the revised terms, where permitted by applicable law.</p>\
-<h2>15. Governing Law</h2>\
-<p>These Terms and Conditions shall be governed by the laws of India.</p>\
-<p>Any disputes shall be subject to the jurisdiction of competent courts in India, subject to applicable law.</p>\
-<h2>16. Contact Information</h2>\
-<p>For questions, complaints, or support regarding SharmaERP, please contact:</p>\
-<p><b>Application:</b> SharmaERP<br><b>Developer / Owner:</b> ROUSHAN KUMAR SHARMA <br><b>Email:</b> sharmaerps@gmail.com <br><b>Address:</b> Opposite Sai Temple,HSR Layout, Bengaluru, Karnataka 560102, Landmark: Sai Temple <br><b>Country:</b> India</p>\
-<hr style="border:0;border-top:1px solid var(--line);margin:28px 0">\
-<p><b>By using SharmaERP, you acknowledge that you have read, understood, and agreed to these Terms and Conditions.</b></p>\
-<p>&copy; 2026 SharmaERP. All Rights Reserved.</p>\
-</div></section>'}
+var legalPages = {"privacy":{"title":"Privacy Policy","sections":[{"title":"Information we handle","paragraphs":["The web workspace uses business details, customers, products and invoices that you enter. It stores a copy in browser local storage. When the SharmaERP backend is available, the workspace also reads and writes business records to the server database. This web workspace uses a shared server database, so do not enter confidential information on a public or shared deployment.","The contact form may send your name, email, topic and message to the server for support. If sending is unavailable, you can open the prepared message in your own mail application."]},{"title":"Storage and exports","paragraphs":["Browser records can remain until browser data is cleared. Server records and contact messages may remain in the deployment’s database until its operator removes them. Exports and backups you download are stored separately. Contact the deployment operator about server retention and deletion.","Use a private device and keep backups in a trusted location. Sharing a document or backup transfers its contents to the destination you choose."]},{"title":"Sharing and your choices","paragraphs":["We may process information when you choose to share or export documents, contact support, or use an online feature. Your device, email provider or other recipient may process information under its own terms. We may disclose information where required by law.","You can choose what business information to enter and who receives exported documents. If you enter customer or supplier information, make sure you have permission or another lawful basis to use it and provide any required notices."]},{"title":"Retention and deletion","paragraphs":["Keep records only as long as needed for your business and applicable legal obligations. Local records can remain until removed from the app or browser, or until device storage is cleared. Copies in backups and records sent to others may remain separately. Export important records before clearing storage.","For information held by SharmaERP online, contact us to request access, correction or deletion. We may need to verify your request and retain information where law requires it. Requests concerning records controlled by your business should also be handled by your business."]},{"title":"Your rights and grievances","paragraphs":["Where applicable law provides, you may request information about processing, correction, erasure or grievance resolution, and withdraw consent for processing based on consent. Withdrawal does not affect earlier lawful processing and may limit related online features. You may also exercise other rights available under applicable law.","For privacy requests, complaints or questions, email sharmaerps@gmail.com. Include enough information to identify the relevant workspace and describe your request. Avoid sending passwords, full bank details or unnecessary personal data."]},{"title":"Children and changes","paragraphs":["SharmaERP is intended for business use by adults or authorized representatives. Do not submit children’s personal information unless you have the authority and any consent required by law. We will publish changes to this policy here and provide additional notice or request consent where required."]}]},"terms":{"title":"Terms & Conditions","sections":[{"title":"Acceptance and eligibility","paragraphs":["By accessing or using SharmaERP, you agree to these terms. If you do not agree, discontinue use. If you use it for a business, you must be authorized to act for that business."]},{"title":"About SharmaERP","paragraphs":["SharmaERP provides business recordkeeping tools for invoicing, sales, purchases, parties, inventory, payments, reports and backup. Available features vary by platform and deployment. Features may change as the product is maintained."]},{"title":"Your responsibilities","paragraphs":["Provide accurate information and use the service lawfully. Only enter data you are authorized to process. Review invoices, GST rates, calculations, payment entries and documents before sharing or relying on them. Protect your device, workspace and exported files. Maintain independent backups of important records."]},{"title":"GST, tax and financial information","paragraphs":["SharmaERP is a recordkeeping tool and does not provide professional accounting, tax, legal or financial advice. You are responsible for verifying statutory requirements and complying with applicable GST and other laws. Reports do not guarantee acceptance by authorities. Filing is available only where explicitly supported."]},{"title":"Documents and backups","paragraphs":["You may generate, save or share documents using available features. Check recipients and contents before sharing. Backup and restore depend on file integrity and compatibility. Local records may be lost if storage is cleared or a device fails. Keep copies of important records."]},{"title":"Privacy and third parties","paragraphs":["The Privacy Policy explains how information is handled on each platform. Device sharing, email and other external services have their own terms and privacy practices. Review them before using those services."]},{"title":"Acceptable use and intellectual property","paragraphs":["Do not use SharmaERP for unlawful activity or interfere with other users or services. The SharmaERP name, branding and original materials belong to their respective owners. Obtain permission before reproducing protected materials except where law permits."]},{"title":"Availability and liability","paragraphs":["We may update, suspend or discontinue features. Availability and error-free operation are not guaranteed. To the extent permitted by law, we are not liable for losses arising from incorrect entries, device failure, lost backups or service interruptions. Nothing here excludes liability or rights that cannot legally be excluded."]},{"title":"Ending use and changes","paragraphs":["You may stop using SharmaERP at any time. Export records you need before clearing storage or uninstalling. Access to online services may be restricted for unlawful use or violations of these terms, subject to applicable law. Updated terms will be published here, with further notice where required."]},{"title":"Governing law and contact","paragraphs":["These terms are governed by the laws of India. Disputes are subject to competent courts in India, subject to applicable law.","SharmaERP developer / owner: Roushan Kumar Sharma. Email sharmaerps@gmail.com. Address: Opposite Sai Temple, HSR Layout, Bengaluru, Karnataka 560102, India."]}]}};
+function legalPage(key){
+  var page=legalPages[key];
+  return '<section class="page-head"><div class="wrap"><p class="eyebrow">Legal</p><h1>'+esc(page.title)+'</h1><p>Updated 22 December 2026</p></div></section><section class="wrap page-body"><div class="prose">'+page.sections.map(function(s){return '<h2>'+esc(s.title)+'</h2>'+s.paragraphs.map(function(p){return '<p>'+esc(p)+'</p>'}).join('')}).join('')+'<p><a href="#'+(key==='privacy'?'terms':'privacy')+'">'+(key==='privacy'?'Terms &amp; Conditions':'Privacy Policy')+'</a></p><p><a href="mailto:sharmaerps@gmail.com">Email SharmaERP</a></p></div></section>';
+}
+function pgPrivacy(){return legalPage('privacy')}
+function pgTerms(){return legalPage('terms')}
 
 /* ---------- form helpers ---------- */
 function fld(id,label,val,o){o=o||{};return '<div class="field '+(o.cls||'')+'"><label for="'+id+'">'+label+'</label><input id="'+id+'" type="'+(o.type||'text')+'" value="'+esc(val)+'" '+(o.attr||'')+'>'+(o.hint?'<span class="hint">'+o.hint+'</span>':'')+'</div>'}
