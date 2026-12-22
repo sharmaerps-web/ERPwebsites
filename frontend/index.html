@@ -471,7 +471,7 @@ function pgContact(){
   return '<section class="page-head"><div class="wrap"><p class="eyebrow">Contact</p><h1 style="margin-top:10px">Talk to us</h1><p>Questions, bug reports and feature requests are welcome.</p></div></section>\
 <section class="wrap page-body"><div class="cols2"><form data-form="contact" novalidate class="panel"><h2>Write a message</h2><div id="c-err" class="err" role="alert" hidden></div><div id="c-status" class="muted" role="status" aria-live="polite"></div>\
 <div class="form-grid two">'+fld('c-name','Your name',cv.n)+fld('c-email','Your mobile number',cv.m,{type:'tel',attr:'inputmode="numeric" pattern="[0-9]{10}" maxlength="10" autocomplete="tel"'})+'\
-<div class="field" style="grid-column:1/-1"><label for="c-topic">Topic</label><select id="c-topic">'+['Question','Book a demo','Bug report','Feature request','Something else'].map(function(x){return '<option'+(x===cv.t?' selected':'')+'>'+x+'</option>'}).join('')+'</select></div>\
+<div class="field" style="grid-column:1/-1"><label for="c-topic">Topic</label><select id="c-topic">'+['Book a demo','Bug report','Feature request','Something else'].map(function(x){return '<option'+(x===cv.t?' selected':'')+'>'+x+'</option>'}).join('')+'</select></div>\
 <div class="field" style="grid-column:1/-1"><label for="c-msg">Message</label><textarea id="c-msg" rows="5">'+esc(cv.g)+'</textarea></div></div>\
 <div class="actions" style="margin-top:14px"><button class="btn btn-primary" type="submit">Send a message</button></div></form>\
 <div><div class="panel"><h2>Email us</h2><p class="muted">Submit the form to send your message to SharmaERP, or open it in your mail app.</p><p class="mono" style="margin-top:10px;overflow-wrap:anywhere">'+esc(CONTACT_EMAIL)+'</p></div>'+
