@@ -853,7 +853,7 @@ var forms={
   invoice:function(){saveInvoice(false)},
   contact:function(f){
     var n=v('c-name'),m=v('c-email'),msg=v('c-msg'),topic=document.getElementById('c-topic').value;
-    if(!n||!m){showErr('c-err','Enter your name and mobile number.');return}
+    if(!n||!/^\d{10}$/.test(m)){showErr('c-err','Enter your name and a valid 10 digit mobile number.');return}
     appState.cv={n:n,m:m,t:topic,g:msg};
     var subject=topic+' from '+n,body=msg+'\n\nMobile: '+m+'\n'+n;
     var out={sent:false,text:'To: '+CONTACT_EMAIL+'\nSubject: '+subject+'\n\n'+body,mailto:'mailto:'+CONTACT_EMAIL+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body)};
