@@ -468,7 +468,7 @@ function pgContact(){
   var out=appState.contactOut,cv=appState.cv||{n:'',m:'',t:'Question',g:''};
   return '<section class="page-head"><div class="wrap"><p class="eyebrow">Contact</p><h1 style="margin-top:10px">Talk to us</h1><p>Questions, bug reports and feature requests are welcome.</p></div></section>\
 <section class="wrap page-body"><div class="cols2"><form data-form="contact" novalidate class="panel"><h2>Write a message</h2><div id="c-err" class="err" role="alert" hidden></div>\
-<div class="form-grid two">'+fld('c-name','Your name',cv.n)+fld('c-email','Your email',cv.m,{type:'email'})+'\
+<div class="form-grid two">'+fld('c-name','Your name',cv.n)+fld('c-email','Your mobile number',cv.m,{type:'tel',attr:'inputmode="numeric" pattern="[0-9]{10}" maxlength="10" autocomplete="tel"'})+'\
 <div class="field" style="grid-column:1/-1"><label for="c-topic">Topic</label><select id="c-topic">'+['Question','Bug report','Feature request','Something else'].map(function(x){return '<option'+(x===cv.t?' selected':'')+'>'+x+'</option>'}).join('')+'</select></div>\
 <div class="field" style="grid-column:1/-1"><label for="c-msg">Message</label><textarea id="c-msg" rows="5">'+esc(cv.g)+'</textarea></div></div>\
 <div class="actions" style="margin-top:14px"><button class="btn btn-primary" type="submit">Prepare message</button></div></form>\
@@ -815,6 +815,7 @@ document.addEventListener('click',function(e){
 });
 document.addEventListener('input',function(e){
   var t=e.target;
+  if(t.id==='c-email'){t.value=t.value.replace(/[^0-9]/g,'').slice(0,10);return}
   if(t.id==='inv-q'){appState.q=t.value;var l=$('#inv-list');if(l)l.innerHTML=listRows();return}
   if(!draft||!appState.editing)return;
   if(t.dataset.lf!==undefined){
@@ -845,14 +846,13 @@ document.addEventListener('change',function(e){
   }
 });
 function showErr(id,msg){var b=document.getElementById(id);if(b){b.textContent=msg;b.hidden=false}}
-var EMAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 var forms={
   invoice:function(){saveInvoice(false)},
   contact:function(){
     var n=v('c-name'),m=v('c-email'),msg=v('c-msg'),topic=document.getElementById('c-topic').value;
-    if(!n||!EMAIL_RE.test(m)||!msg){showErr('c-err','Enter your name, a valid email address and a message.');return}
+    if(!n||!/^\d{10}$/.test(m)||!msg){showErr('c-err','Enter your name, a 10 digit mobile number and a message.');return}
     appState.cv={n:n,m:m,t:topic,g:msg};
-    var subject=topic+' from '+n,body=msg+'\n\nReply to: '+m+'\n'+n;
+    var subject=topic+' from '+n,body=msg+'\n\nMobile: '+m+'\n'+n;
     var out={sent:false,text:'To: '+CONTACT_EMAIL+'\nSubject: '+subject+'\n\n'+body,mailto:'mailto:'+CONTACT_EMAIL+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body)};
     if(typeof fetch==='function'){
       api('/api/contact',{method:'POST',body:JSON.stringify({name:n,email:m,topic:topic,message:msg})}).then(function(){
