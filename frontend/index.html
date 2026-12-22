@@ -63,6 +63,7 @@ p{margin:0}a{color:inherit}
 .nav{display:flex;gap:4px;margin-left:auto;align-items:center}
 .nav a{text-decoration:none;font-weight:550;font-size:.94rem;padding:8px 12px;border-radius:8px;color:var(--ink-2)}
 .nav a:hover,.nav a[aria-current]{background:var(--surface);color:var(--ink)}
+.nav a.nav-contact,.nav a.nav-contact:hover,.nav a.nav-contact[aria-current]{background:var(--green);color:var(--on-green)}
 .nav .btn{color:var(--on-green)}
 .burger{display:none;margin-left:auto;background:transparent;border:1.5px solid var(--line);border-radius:10px;width:44px;height:44px;cursor:pointer;color:var(--ink);font-size:1.3rem}
 @media (max-width:860px){.burger{display:block}.nav{display:none;position:absolute;left:0;right:0;top:100%;background:var(--bg);border-bottom:1px solid var(--line);flex-direction:column;align-items:stretch;padding:10px 16px 16px}.nav.open{display:flex}}
@@ -229,7 +230,7 @@ textarea.code{font-family:var(--mono);font-size:.8rem;min-height:150px}
   <button class="burger" id="burger" data-act="menu" aria-expanded="false" aria-controls="nav" aria-label="Open menu">&#9776;</button>
   <nav class="nav" id="nav" aria-label="Main">
     <a href="#about" data-r="about">About</a>
-    <a href="#contact" data-r="contact">Contact</a>
+    <a class="nav-contact" href="#contact" data-r="contact">Contact Us &amp; Book a Demo</a>
     <a href="#features" data-r="features">Features</a>
     <a href="#pricing" data-r="pricing">Pricing</a>
     <a href="#terms" data-r="terms">Terms &amp; Conditions</a>
