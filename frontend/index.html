@@ -473,6 +473,7 @@ function pgContact(){
 <section class="wrap page-body"><div class="cols2"><form data-form="contact" novalidate class="panel"><h2>Write a message</h2><div id="c-err" class="err" role="alert" hidden></div><div id="c-status" class="muted" role="status" aria-live="polite"></div>\
 <div class="form-grid two">'+fld('c-name','Your name',cv.n)+fld('c-email','Your mobile number',cv.m,{type:'tel',attr:'inputmode="numeric" pattern="[0-9]{10}" maxlength="10" autocomplete="tel"'})+'\
 <div class="field" style="grid-column:1/-1"><label for="c-topic">Topic</label><select id="c-topic">'+['Book a demo','Bug report','Feature request','Something else'].map(function(x){return '<option'+(x===cv.t?' selected':'')+'>'+x+'</option>'}).join('')+'</select></div>\
+<div id="demo-slot" style="grid-column:1/-1;'+(cv.t==='Book a demo'?'':'display:none;')+'"><div class="form-grid two">'+fld('c-demo-date','Preferred demo date','',{type:'date'})+fld('c-demo-time','Preferred demo time','',{type:'time'})+'</div></div>\
 <div class="field" style="grid-column:1/-1"><label for="c-msg">Message</label><textarea id="c-msg" rows="5">'+esc(cv.g)+'</textarea></div></div>\
 <div class="actions" style="margin-top:14px"><button class="btn btn-primary" type="submit">Send a message</button></div></form>\
 <div><div class="panel"><h2>Email us</h2><p class="muted">Submit the form to send your message to SharmaERP, or open it in your mail app.</p><p class="mono" style="margin-top:10px;overflow-wrap:anywhere">'+esc(CONTACT_EMAIL)+'</p></div>'+
@@ -835,6 +836,7 @@ document.addEventListener('input',function(e){
 });
 document.addEventListener('change',function(e){
   var t=e.target;
+  if(t.id==='c-topic'){var slot=document.getElementById('demo-slot');if(slot)slot.style.display=t.value==='Book a demo'?'':'none'}
   if(t.id==='f-additem'&&draft){
     var it=itemOf(t.value);
     if(it){
@@ -854,15 +856,19 @@ var forms={
   invoice:function(){saveInvoice(false)},
   contact:function(f){
     var n=v('c-name'),m=v('c-email'),msg=v('c-msg'),topic=document.getElementById('c-topic').value;
+    var demoDate=v('c-demo-date'),demoTime=v('c-demo-time');
     if(!n||!/^\d{10}$/.test(m)){showErr('c-err','Enter your name and a valid 10 digit mobile number.');return}
+    if(topic==='Book a demo'&&(!demoDate||!demoTime)){showErr('c-err','Choose a preferred date and time for your demo.');return}
     appState.cv={n:n,m:m,t:topic,g:msg};
-    var subject=topic+' from '+n,body=msg+'\n\nMobile: '+m+'\n'+n;
+    var booking=topic==='Book a demo'?'\n\nPreferred demo date: '+demoDate+'\nPreferred demo time: '+demoTime:'';
+    var subject=topic+' from '+n,body=msg+booking+'\n\nMobile: '+m+'\n'+n;
     var out={sent:false,text:'To: '+CONTACT_EMAIL+'\nSubject: '+subject+'\n\n'+body,mailto:'mailto:'+CONTACT_EMAIL+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body)};
     var button=f.querySelector('button[type="submit"]'),status=document.getElementById('c-status');
     button.disabled=true;button.textContent='Sending...';
-    emailjs.send("service_dok38mj", "template_15o75fb", { name:n, mobile:m, topic:topic, message:msg, to_email:CONTACT_EMAIL }).then(function(){
+    emailjs.send("service_dok38mj", "template_15o75fb", { name:n, mobile:m, topic:topic, message:msg+booking, to_email:CONTACT_EMAIL }).then(function(){
       out.sent=true;appState.contactOut=out;f.reset();
       document.getElementById('c-topic').value='Book a demo';
+      document.getElementById('demo-slot').style.display='';
       status.textContent='Your message was sent successfully to '+CONTACT_EMAIL+'.';
       toast('Message sent');
     }).catch(function(){
